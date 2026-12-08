@@ -4,8 +4,8 @@ Date: 2026-12-08
 Status: accepted
 
 ## Context
-The project is meant to be modular and to use Kafka and Redis. It is built by one
-developer in spare time, who must understand and be able to explain all the code.
+The project is meant to be modular and to use Kafka and Redis. Adding everything at
+once would make problems harder to find and each tool harder to justify.
 
 ## Decision
 Build a working Java MVP first, without Kafka and Redis. Add them one at a time.
