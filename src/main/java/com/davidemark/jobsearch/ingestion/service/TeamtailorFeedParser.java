@@ -1,0 +1,88 @@
+package com.davidemark.jobsearch.ingestion.service;
+
+import com.davidemark.jobsearch.ingestion.dto.FeedPosting;
+import com.davidemark.jobsearch.ingestion.dto.ParsedFeed;
+import java.io.IOException;
+import java.io.InputStream;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import org.springframework.stereotype.Component;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
+
+/**
+ * Reads the RSS feed that Teamtailor career sites publish (see docs/adr/0004).
+ *
+ * An item needs an identifier (guid), a title and a link; otherwise it is skipped,
+ * because without them it cannot be stored or de-duplicated. The description is kept
+ * as received (HTML): cleaning it is a separate step.
+ */
+@Component
+public class TeamtailorFeedParser {
+
+    public ParsedFeed parse(InputStream xml) {
+        NodeList items;
+        try {
+            items = newBuilderFactory().newDocumentBuilder().parse(xml).getElementsByTagName("item");
+        } catch (ParserConfigurationException | SAXException | IOException e) {
+            throw new FeedParseException("Could not read the feed", e);
+        }
+
+        List<FeedPosting> postings = new ArrayList<>();
+        int skipped = 0;
+        for (int i = 0; i < items.getLength(); i++) {
+            Element item = (Element) items.item(i);
+            String guid = text(item, "guid");
+            String title = text(item, "title");
+            String link = text(item, "link");
+            if (guid == null || title == null || link == null) {
+                skipped++;
+                continue;
+            }
+            postings.add(new FeedPosting(guid, title, text(item, "description"), link,
+                    date(text(item, "pubDate"))));
+        }
+        return new ParsedFeed(postings, skipped);
+    }
+
+    /** Feeds come from outside, so DOCTYPE and external entities are refused (XXE). */
+    private static DocumentBuilderFactory newBuilderFactory() throws ParserConfigurationException {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setXIncludeAware(false);
+        factory.setExpandEntityReferences(false);
+        return factory;
+    }
+
+    /** Text of the direct child element with this name, or null if missing or blank. */
+    private static String text(Element item, String name) {
+        for (Node child = item.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element e && name.equals(e.getTagName())) {
+                String value = e.getTextContent().trim();
+                return value.isEmpty() ? null : value;
+            }
+        }
+        return null;
+    }
+
+    private static Instant date(String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            return OffsetDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant();
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+}

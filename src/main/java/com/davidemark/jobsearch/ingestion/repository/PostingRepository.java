@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PostingRepository extends JpaRepository<Posting, Long> {
 
     Optional<Posting> findBySourceAndExternalId(String source, String externalId);
+
+    boolean existsBySourceAndExternalId(String source, String externalId);
 }

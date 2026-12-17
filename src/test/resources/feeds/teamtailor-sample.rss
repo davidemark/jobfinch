@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented sample, shaped like the feed of a Teamtailor career site. -->
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Example Company</title>
+    <description>Current job openings</description>
+    <link>https://careers.example.com/jobs</link>
+    <item>
+      <title>Backend Developer (Java)</title>
+      <description>&lt;p&gt;We build a payments platform.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Java&lt;/li&gt;&lt;li&gt;Kafka&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Mon, 07 Dec 2026 11:31:06 +0100</pubDate>
+      <link>https://careers.example.com/jobs/1-backend-developer</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>11111111-1111-4111-8111-111111111111</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Example City</tt:name>
+          <tt:city>Example City</tt:city>
+          <tt:country>Exampleland</tt:country>
+        </tt:location>
+      </tt:locations>
+      <tt:department>Engineering</tt:department>
+      <tt:role>Backend</tt:role>
+    </item>
+    <item>
+      <title>Support &amp; Success Specialist</title>
+      <link>https://careers.example.com/jobs/2-support-specialist</link>
+      <guid>22222222-2222-4222-8222-222222222222</guid>
+    </item>
+    <item>
+      <title>Frontend Developer (React)</title>
+      <description>&lt;p&gt;React and TypeScript.&lt;/p&gt;</description>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 +0000</pubDate>
+      <link>https://careers.example.com/jobs/3-frontend-developer</link>
+      <guid>33333333-3333-4333-8333-333333333333</guid>
+    </item>
+    <item>
+      <title>Posting without an identifier</title>
+      <link>https://careers.example.com/jobs/4-no-guid</link>
+    </item>
+  </channel>
+</rss>
