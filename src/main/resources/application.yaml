@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: project-jobsearch
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:jobsearch}
+    username: ${POSTGRES_USER:jobsearch}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    hibernate:
+      # Flyway owns the schema (see docs/adr/0008 and 0009): Hibernate only checks it.
+      ddl-auto: validate
+    open-in-view: false
