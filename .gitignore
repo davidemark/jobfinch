@@ -11,6 +11,9 @@ compose.override.yaml
 *.p12
 *.jks
 
+# Personal skill profiles (docs/adr/0010): never committed, see examples/example-user.yml
+/profiles/
+
 # Build output
 target/
 build/

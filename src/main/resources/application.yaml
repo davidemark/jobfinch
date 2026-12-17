@@ -1,3 +1,7 @@
+jobsearch:
+  # Folder with one <user-id>.yml per user, outside version control (docs/adr/0010).
+  profiles-dir: ${PROFILES_DIR:profiles}
+
 spring:
   application:
     name: project-jobsearch

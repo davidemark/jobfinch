@@ -1,0 +1,32 @@
+# Example profile with invented values. Real profiles live outside the repository,
+# one file per user named <user-id>.yml, in the folder set by PROFILES_DIR.
+
+notification:
+  email: user-a@example.com
+
+# Skills raise the score: weight 1 (minor) to 5 (essential).
+# A skill counts once; in the title it counts double.
+skills:
+  - name: Java
+    weight: 5
+  - name: Spring Boot
+    weight: 4
+    aliases: ["spring-boot", "springboot"]
+  - name: Kafka
+    weight: 3
+  - name: PostgreSQL
+    weight: 3
+    aliases: ["postgres"]
+  - name: Docker
+    weight: 2
+    aliases: ["podman", "container"]
+
+# Terms that lower the score.
+avoid:
+  - name: PHP
+    weight: 4
+  - name: Senior Manager
+    weight: 5
+
+# A posting at or above this score is reported.
+threshold: 8
