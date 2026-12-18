@@ -2,12 +2,16 @@
 
 Date: 2026-12-08
 Status: accepted
+Updated: 2026-12-18 (reasons added, the decision is unchanged)
 
 ## Context
 The MVP needs one source that is public, structured and predictable.
 
 ## Decision
 Read the RSS feed that Teamtailor career sites publish at /jobs.rss.
+
+Why this source: one reader covers every company that uses Teamtailor, and the feed is
+published to be read by other software, unlike HTML pages or job portals.
 
 ## Alternatives
 - Other applicant tracking system APIs: structured, each with its own format.

@@ -2,6 +2,7 @@
 
 Date: 2026-12-17
 Status: accepted
+Updated: 2026-12-18 (reasons added, the decision is unchanged)
 
 ## Context
 Each posting needs a score for each user, with a reason the user can understand
@@ -13,6 +14,18 @@ the title and description, case-insensitive. A skill in the title counts double
 and each skill counts once. Negative terms subtract their weight. Only the words
 written in the profile (aliases) are searched. A posting at or above the user's
 threshold is reported, together with the matched terms.
+
+Why these rules:
+- Whole words only, so "Java" does not match "JavaScript".
+- A skill in the title counts double: the title says what the job is, while a
+  description often lists many nice-to-have skills.
+- Each skill counts once, so a long description that repeats a word does not get a
+  higher score for it.
+- Only the aliases written in the profile are searched: nothing is guessed, so every
+  point can be explained.
+- Weights from 1 to 5 are enough to tell "nice to have" from "must have" without
+  looking more precise than the method is.
+- The threshold is per profile, because users differ in how many postings they want.
 
 ## Alternatives
 - Embeddings and similarity: understands synonyms and other languages, but is

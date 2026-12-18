@@ -2,6 +2,7 @@
 
 Date: 2026-12-06
 Status: accepted
+Updated: 2026-12-18 (reasons added, the decision is unchanged)
 
 ## Context
 The data is relational: users, postings and scores that refer to each other, with
@@ -9,6 +10,10 @@ rules such as "the same posting is stored once".
 
 ## Decision
 PostgreSQL as the database.
+
+Why PostgreSQL: it enforces constraints and types strictly by default, and this data
+relies on them (one row per posting, one score per posting and user). It also supports
+INSERT ... ON CONFLICT, which makes handling an event twice safe (see 0012).
 
 ## Alternatives
 - MySQL or MariaDB: comparable for this use, less strict by default.
