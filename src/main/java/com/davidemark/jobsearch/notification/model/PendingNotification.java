@@ -45,6 +45,17 @@ public class PendingNotification {
         // required by JPA
     }
 
+    /** A new entry, not yet sent. Normally stored by the repository from an event; tests use this to build one. */
+    public PendingNotification(String userId, Long postingId, String title, String url, int score,
+            String explanation) {
+        this.userId = userId;
+        this.postingId = postingId;
+        this.title = title;
+        this.url = url;
+        this.score = score;
+        this.explanation = explanation;
+    }
+
     public Long getId() { return id; }
     public String getUserId() { return userId; }
     public Long getPostingId() { return postingId; }

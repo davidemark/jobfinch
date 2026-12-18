@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.davidemark.jobsearch.TestcontainersConfiguration;
 import com.davidemark.jobsearch.notification.model.PendingNotification;
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -48,5 +50,34 @@ class PendingNotificationRepositoryTests {
         assertThat(repository.findByUserIdAndSentAtIsNullOrderByScoreDescIdAsc("user-a"))
                 .extracting(PendingNotification::getTitle)
                 .containsExactly("Best", "Minor");
+    }
+
+    @Test
+    void marksOnlyTheGivenEntriesAsSentAndKeepsTheFirstTime() {
+        // WHAT IT PROVES: sending marks exactly what was sent, and an entry sent twice is not changed.
+        repository.insertIfAbsent("user-a", 1L, "One", "https://example.com/1", 8, "x");
+        repository.insertIfAbsent("user-a", 2L, "Two", "https://example.com/2", 9, "x");
+        List<PendingNotification> entries = repository.findByUserIdAndSentAtIsNullOrderByScoreDescIdAsc("user-a");
+        Long firstId = entries.get(1).getId();
+
+        int changed = repository.markSent(List.of(firstId), Instant.parse("2026-12-18T08:00:00Z"));
+        int again = repository.markSent(List.of(firstId), Instant.parse("2026-12-19T08:00:00Z"));
+
+        assertThat(changed).isEqualTo(1);
+        assertThat(again).isZero();
+        assertThat(repository.findByUserIdAndSentAtIsNullOrderByScoreDescIdAsc("user-a")).hasSize(1);
+        assertThat(repository.findById(firstId)).get()
+                .extracting(PendingNotification::getSentAt).isEqualTo(Instant.parse("2026-12-18T08:00:00Z"));
+    }
+
+    @Test
+    void listsTheUsersWhoStillHaveSomethingToSend() {
+        repository.insertIfAbsent("user-b", 1L, "One", "https://example.com/1", 8, "x");
+        repository.insertIfAbsent("user-a", 2L, "Two", "https://example.com/2", 9, "x");
+        repository.insertIfAbsent("user-c", 3L, "Three", "https://example.com/3", 9, "x");
+        Long idOfC = repository.findByUserIdAndSentAtIsNullOrderByScoreDescIdAsc("user-c").get(0).getId();
+        repository.markSent(List.of(idOfC), Instant.now());
+
+        assertThat(repository.findUserIdsWithUnsent()).containsExactly("user-a", "user-b");
     }
 }

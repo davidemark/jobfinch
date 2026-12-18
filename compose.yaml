@@ -16,5 +16,13 @@ services:
       timeout: 3s
       retries: 10
 
+  # A fake mail server for development: it accepts every email and shows it in a web page,
+  # and sends nothing outside (docs/adr/0013).
+  mailpit:
+    image: docker.io/axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:${MAIL_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
 volumes:
   postgres-data:

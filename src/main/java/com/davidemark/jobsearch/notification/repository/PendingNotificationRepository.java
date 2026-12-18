@@ -1,11 +1,14 @@
 package com.davidemark.jobsearch.notification.repository;
 
 import com.davidemark.jobsearch.notification.model.PendingNotification;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface PendingNotificationRepository extends JpaRepository<PendingNotification, Long> {
 
@@ -27,4 +30,14 @@ public interface PendingNotificationRepository extends JpaRepository<PendingNoti
             @Param("explanation") String explanation);
 
     List<PendingNotification> findByUserIdAndSentAtIsNullOrderByScoreDescIdAsc(String userId);
+
+    /** The users who have at least one entry not yet sent. */
+    @Query("select distinct p.userId from PendingNotification p where p.sentAt is null order by p.userId")
+    List<String> findUserIdsWithUnsent();
+
+    /** Marks entries as sent; one already marked keeps its first time. Returns how many changed. */
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query("update PendingNotification p set p.sentAt = :at where p.id in :ids and p.sentAt is null")
+    int markSent(@Param("ids") Collection<Long> ids, @Param("at") Instant at);
 }
