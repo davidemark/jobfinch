@@ -26,7 +26,12 @@ public class Posting {
     @Column(nullable = false)
     private String title;
 
+    // The description as the feed sent it, HTML. Kept so the cleaning can be redone (docs/adr/0016).
     private String description;
+
+    // The description as plain text: scoring and events use this one (docs/adr/0016).
+    @Column(name = "description_text")
+    private String descriptionText;
 
     @Column(nullable = false)
     private String url;
@@ -53,10 +58,12 @@ public class Posting {
     public String getExternalId() { return externalId; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }
+    public String getDescriptionText() { return descriptionText; }
     public String getUrl() { return url; }
     public Instant getPublishedAt() { return publishedAt; }
     public Instant getFetchedAt() { return fetchedAt; }
 
     public void setDescription(String description) { this.description = description; }
+    public void setDescriptionText(String descriptionText) { this.descriptionText = descriptionText; }
     public void setPublishedAt(Instant publishedAt) { this.publishedAt = publishedAt; }
 }

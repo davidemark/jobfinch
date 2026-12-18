@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.davidemark.jobsearch.TestcontainersConfiguration;
 import com.davidemark.jobsearch.ingestion.PostingStored;
 import com.davidemark.jobsearch.ingestion.dto.ImportResult;
+import com.davidemark.jobsearch.ingestion.model.Posting;
 import com.davidemark.jobsearch.ingestion.repository.PostingRepository;
 import java.io.InputStream;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,8 @@ import org.springframework.test.context.event.RecordApplicationEvents;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({TestcontainersConfiguration.class, PostingImportService.class, TeamtailorFeedParser.class})
+@Import({TestcontainersConfiguration.class, PostingImportService.class, TeamtailorFeedParser.class,
+        DescriptionCleaner.class})
 @RecordApplicationEvents
 class PostingImportServiceTests {
 
@@ -92,5 +94,31 @@ class PostingImportServiceTests {
         service.importFeed("example", sample());
 
         assertThat(events.stream(PostingStored.class)).isEmpty();
+    }
+
+    @Test
+    void storesTheOriginalHtmlAndTheCleanText() {
+        // WHAT IT PROVES: both versions are kept (docs/adr/0016): the original, so the cleaning can
+        // be redone, and the text. A posting with no description has neither.
+        service.importFeed("example", sample());
+
+        Posting backend = repository.findAll().stream()
+                .filter(p -> p.getTitle().equals("Backend Developer (Java)")).findFirst().orElseThrow();
+        Posting support = repository.findAll().stream()
+                .filter(p -> p.getTitle().startsWith("Support")).findFirst().orElseThrow();
+        assertThat(backend.getDescription()).startsWith("<p>We build a payments platform.</p>");
+        assertThat(backend.getDescriptionText()).isEqualTo("We build a payments platform.\n\n- Java\n- Kafka");
+        assertThat(support.getDescription()).isNull();
+        assertThat(support.getDescriptionText()).isNull();
+    }
+
+    @Test
+    void theEventCarriesTheTextAndNotTheHtml() {
+        // WHY: other modules must score the text (docs/adr/0016), never the markup.
+        service.importFeed("example", sample());
+
+        assertThat(events.stream(PostingStored.class).filter(e -> e.title().startsWith("Backend")))
+                .singleElement()
+                .satisfies(e -> assertThat(e.description()).isEqualTo("We build a payments platform.\n\n- Java\n- Kafka"));
     }
 }

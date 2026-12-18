@@ -51,6 +51,10 @@ class PostingPipelineTests {
         return getClass().getResourceAsStream("/feeds/teamtailor-sample.rss");
     }
 
+    private InputStream dirty() {
+        return getClass().getResourceAsStream("/feeds/teamtailor-dirty-html.rss");
+    }
+
     private void waitForEventsToBeHandled() {
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
                 assertThat(jdbc.queryForObject(
@@ -107,6 +111,30 @@ class PostingPipelineTests {
         assertThat(row.get("score")).isEqualTo(13);
         assertThat(row.get("explanation")).isEqualTo("Java +10 (title), Kafka +3");
         assertThat(row.get("sent_at")).isNull();
+    }
+
+    @Test
+    void scoringReadsTheTextAndNotTheHtml() {
+        // WHAT IT PROVES: the cleaning of the description changes the score (docs/adr/0016). user-a
+        // wants Java (5) and Kafka (3), threshold 8.
+        // - "Office Assistant" has the words only in a link address and a class name: no points.
+        //   With the raw HTML it would have scored 8 and been reported.
+        // - "Data Engineer" writes "Ka&#102;ka and&nbsp;Java": with the text it scores 8 and is
+        //   reported. With the raw HTML it would have scored 5 and been missed.
+        importService.importFeed("dirty", dirty());
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(scores.count()).isEqualTo(4));
+        List<Score> reported = scores.findByUserIdAndMeetsThresholdTrueOrderByScoreDesc("user-a");
+        assertThat(reported).hasSize(1);
+        assertThat(reported.get(0).getScore()).isEqualTo(8);
+        assertThat(reported.get(0).getExplanation()).contains("Java +5").contains("Kafka +3");
+        assertThat(jdbc.queryForObject("SELECT score FROM scores s JOIN postings p ON p.id = s.posting_id "
+                + "WHERE p.title = 'Office Assistant' AND s.user_id = 'user-a'", Integer.class)).isZero();
+        // The original is kept next to the text.
+        assertThat(jdbc.queryForObject("SELECT description FROM postings WHERE title = 'Office Assistant'",
+                String.class)).contains("https://example.com/java-meetup");
+        assertThat(jdbc.queryForObject("SELECT description_text FROM postings WHERE title = 'Office Assistant'",
+                String.class)).isEqualTo("Join our friendly team. Read more\n\nWelcome");
     }
 
     @Test

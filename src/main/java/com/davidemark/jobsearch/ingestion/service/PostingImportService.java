@@ -16,12 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class PostingImportService {
 
     private final TeamtailorFeedParser parser;
+    private final DescriptionCleaner cleaner;
     private final PostingRepository repository;
     private final ApplicationEventPublisher events;
 
-    public PostingImportService(TeamtailorFeedParser parser, PostingRepository repository,
-            ApplicationEventPublisher events) {
+    public PostingImportService(TeamtailorFeedParser parser, DescriptionCleaner cleaner,
+            PostingRepository repository, ApplicationEventPublisher events) {
         this.parser = parser;
+        this.cleaner = cleaner;
         this.repository = repository;
         this.events = events;
     }
@@ -42,10 +44,11 @@ public class PostingImportService {
             }
             Posting posting = new Posting(source, item.externalId(), item.title(), item.url());
             posting.setDescription(item.description());
+            posting.setDescriptionText(cleaner.toText(item.description()));
             posting.setPublishedAt(item.publishedAt());
             repository.save(posting);
             // Other modules (matching) react to this; ingestion does not know them (docs/adr/0012).
-            events.publishEvent(new PostingStored(posting.getId(), posting.getTitle(), posting.getDescription(),
+            events.publishEvent(new PostingStored(posting.getId(), posting.getTitle(), posting.getDescriptionText(),
                     posting.getUrl()));
             imported++;
         }

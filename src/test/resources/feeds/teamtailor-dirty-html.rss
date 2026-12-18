@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented feed whose descriptions are messy HTML: the skills of the test profile appear only
+     in a link address and a class name in the first posting, and written with entities in the second. -->
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Example Company</title>
+    <description>Current job openings</description>
+    <link>https://careers.example.com/jobs</link>
+    <item>
+      <title>Office Assistant</title>
+      <description>&lt;p&gt;Join our friendly team. &lt;a href="https://example.com/java-meetup"&gt;Read more&lt;/a&gt;&lt;/p&gt;&lt;div class="kafka"&gt;Welcome&lt;/div&gt;</description>
+      <link>https://careers.example.com/jobs/5-office-assistant</link>
+      <guid>55555555-5555-4555-8555-555555555555</guid>
+    </item>
+    <item>
+      <title>Data Engineer</title>
+      <description>&lt;p&gt;You know Ka&amp;#102;ka and&amp;nbsp;Java.&lt;/p&gt;</description>
+      <link>https://careers.example.com/jobs/6-data-engineer</link>
+      <guid>66666666-6666-4666-8666-666666666666</guid>
+    </item>
+  </channel>
+</rss>
