@@ -18,7 +18,7 @@ class PostingScorerTests {
     private final PostingScorer scorer = new PostingScorer();
 
     private static SkillProfile profile(List<Skill> skills, List<Skill> avoid, int threshold) {
-        return new SkillProfile("user-a", null, skills, avoid, threshold);
+        return new SkillProfile("user-a", null, null, skills, avoid, threshold);
     }
 
     private static Skill skill(String name, int weight, String... aliases) {

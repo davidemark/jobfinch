@@ -3,6 +3,7 @@
 
 notification:
   email: user-a@example.com
+  language: en        # language of the email (optional, default en)
 
 # Skills raise the score: weight 1 (minor) to 5 (essential).
 # A skill counts once; in the title it counts double.

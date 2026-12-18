@@ -77,11 +77,13 @@ public class FileSkillProfileSource implements SkillProfileSource {
             throw new InvalidProfileException("Profile of '" + userId + "' must be a YAML mapping");
         }
         String email = null;
-        if (map.get("notification") instanceof Map<?, ?> notification && notification.get("email") != null) {
-            email = notification.get("email").toString();
+        String language = null;
+        if (map.get("notification") instanceof Map<?, ?> notification) {
+            email = notification.get("email") == null ? null : notification.get("email").toString();
+            language = notification.get("language") == null ? null : notification.get("language").toString();
         }
         int threshold = map.get("threshold") instanceof Number n ? n.intValue() : 1;
-        return new SkillProfile(userId, email, skills(userId, map.get("skills")),
+        return new SkillProfile(userId, email, language, skills(userId, map.get("skills")),
                 skills(userId, map.get("avoid")), threshold);
     }
 

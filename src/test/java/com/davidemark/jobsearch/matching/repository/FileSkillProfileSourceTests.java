@@ -34,6 +34,7 @@ class FileSkillProfileSourceTests {
         write("user-a", """
                 notification:
                   email: user-a@example.com
+                  language: it
                 skills:
                   - name: Java
                     weight: 5
@@ -50,6 +51,7 @@ class FileSkillProfileSourceTests {
 
         assertThat(profile.userId()).isEqualTo("user-a");
         assertThat(profile.email()).isEqualTo("user-a@example.com");
+        assertThat(profile.language()).isEqualTo("it");
         assertThat(profile.skills()).hasSize(2);
         assertThat(profile.skills().get(1).terms()).containsExactly("Spring Boot", "spring-boot");
         assertThat(profile.avoid()).hasSize(1);
@@ -64,6 +66,14 @@ class FileSkillProfileSourceTests {
                 .profileFor("example-user");
 
         assertThat(profile.skills()).isNotEmpty();
+    }
+
+    @Test
+    void usesEnglishWhenNoLanguageIsGiven() throws IOException {
+        // WHY: the language is optional, and the digest must always have one.
+        write("user-g", "notification:\n  email: user-g@example.com\nskills: []\n");
+
+        assertThat(source().profileFor("user-g").language()).isEqualTo("en");
     }
 
     @Test

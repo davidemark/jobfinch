@@ -5,5 +5,5 @@ package com.davidemark.jobsearch.ingestion;
  * ingestion module (docs/adr/0012): other modules react to it without reading
  * ingestion's data, so it carries what they need. Its fields are a contract.
  */
-public record PostingStored(Long postingId, String title, String description) {
+public record PostingStored(Long postingId, String title, String description, String url) {
 }

@@ -61,6 +61,7 @@ class PostingPipelineTests {
     @AfterEach
     void cleanUp() {
         waitForEventsToBeHandled();
+        jdbc.update("DELETE FROM pending_notifications");
         jdbc.update("DELETE FROM scores");
         jdbc.update("DELETE FROM postings");
         jdbc.update("DELETE FROM event_publication");
@@ -91,10 +92,28 @@ class PostingPipelineTests {
     }
 
     @Test
+    void aPostingThatReachesTheThresholdIsQueuedForTheDigest() {
+        // WHAT IT PROVES: the whole chain across three modules: ingestion announces the posting,
+        // matching scores it and announces the good one, notification queues it for the digest.
+        // Only user-a reaches a threshold; user-b has nothing queued.
+        importService.importFeed("example", sample());
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM pending_notifications", Integer.class)).isEqualTo(1));
+        var row = jdbc.queryForMap("SELECT * FROM pending_notifications");
+        assertThat(row.get("user_id")).isEqualTo("user-a");
+        assertThat(row.get("title")).isEqualTo("Backend Developer (Java)");
+        assertThat(row.get("url")).isEqualTo("https://careers.example.com/jobs/1-backend-developer");
+        assertThat(row.get("score")).isEqualTo(13);
+        assertThat(row.get("explanation")).isEqualTo("Java +10 (title), Kafka +3");
+        assertThat(row.get("sent_at")).isNull();
+    }
+
+    @Test
     void anEventDeliveredTwiceScoresOnlyOnce() {
         // WHAT IT PROVES: the listener is idempotent. WHY: an event that fails and is
         // retried, or is delivered twice, must not create duplicate scores (docs/adr/0012).
-        PostingStored event = new PostingStored(9999L, "Java Developer", "Kafka");
+        PostingStored event = new PostingStored(9999L, "Java Developer", "Kafka", "https://example.com/jobs/9999");
 
         transaction.executeWithoutResult(status -> publisher.publishEvent(event));
         transaction.executeWithoutResult(status -> publisher.publishEvent(event));
@@ -103,5 +122,7 @@ class PostingPipelineTests {
                 assertThat(scores.count()).isEqualTo(2));
         waitForEventsToBeHandled();
         assertThat(scores.count()).isEqualTo(2);
+        // The same must hold for what is queued for the digest: one entry, not two.
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM pending_notifications", Integer.class)).isEqualTo(1);
     }
 }

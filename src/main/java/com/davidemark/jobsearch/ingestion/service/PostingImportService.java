@@ -45,7 +45,8 @@ public class PostingImportService {
             posting.setPublishedAt(item.publishedAt());
             repository.save(posting);
             // Other modules (matching) react to this; ingestion does not know them (docs/adr/0012).
-            events.publishEvent(new PostingStored(posting.getId(), posting.getTitle(), posting.getDescription()));
+            events.publishEvent(new PostingStored(posting.getId(), posting.getTitle(), posting.getDescription(),
+                    posting.getUrl()));
             imported++;
         }
         return new ImportResult(imported, duplicates, feed.skipped());
