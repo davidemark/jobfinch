@@ -2,7 +2,10 @@ package com.davidemark.jobsearch;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 
+// Event listeners between modules run asynchronously (see docs/adr/0012).
+@EnableAsync
 @SpringBootApplication
 public class JobSearchApplication {
 

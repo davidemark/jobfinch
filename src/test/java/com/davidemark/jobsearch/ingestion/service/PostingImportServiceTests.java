@@ -3,6 +3,7 @@ package com.davidemark.jobsearch.ingestion.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.davidemark.jobsearch.TestcontainersConfiguration;
+import com.davidemark.jobsearch.ingestion.PostingStored;
 import com.davidemark.jobsearch.ingestion.dto.ImportResult;
 import com.davidemark.jobsearch.ingestion.repository.PostingRepository;
 import java.io.InputStream;
@@ -11,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 
 /**
  * Parser, service and repository together, against a real PostgreSQL (see docs/adr/0007).
@@ -20,6 +23,7 @@ import org.springframework.context.annotation.Import;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({TestcontainersConfiguration.class, PostingImportService.class, TeamtailorFeedParser.class})
+@RecordApplicationEvents
 class PostingImportServiceTests {
 
     @Autowired
@@ -27,6 +31,9 @@ class PostingImportServiceTests {
 
     @Autowired
     PostingRepository repository;
+
+    @Autowired
+    ApplicationEvents events;
 
     private InputStream sample() {
         return getClass().getResourceAsStream("/feeds/teamtailor-sample.rss");
@@ -61,5 +68,29 @@ class PostingImportServiceTests {
 
         assertThat(other.imported()).isEqualTo(3);
         assertThat(repository.count()).isEqualTo(6);
+    }
+
+    @Test
+    void announcesEachNewPostingToTheOtherModules() {
+        // WHAT IT PROVES: one PostingStored event per new posting, carrying what other
+        // modules need (docs/adr/0012). Ingestion does not know who listens.
+        service.importFeed("example", sample());
+
+        assertThat(events.stream(PostingStored.class))
+                .extracting(PostingStored::title)
+                .containsExactlyInAnyOrder("Backend Developer (Java)", "Support & Success Specialist",
+                        "Frontend Developer (React)");
+        assertThat(events.stream(PostingStored.class)).allSatisfy(e -> assertThat(e.postingId()).isNotNull());
+    }
+
+    @Test
+    void doesNotAnnounceAPostingItAlreadyKnows() {
+        // WHY: an event per duplicate would score and notify the same posting again.
+        service.importFeed("example", sample());
+        events.clear();
+
+        service.importFeed("example", sample());
+
+        assertThat(events.stream(PostingStored.class)).isEmpty();
     }
 }

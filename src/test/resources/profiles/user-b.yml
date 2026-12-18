@@ -1,0 +1,4 @@
+skills:
+  - name: Python
+    weight: 5
+threshold: 5

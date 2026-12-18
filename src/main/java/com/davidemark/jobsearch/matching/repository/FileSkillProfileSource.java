@@ -55,6 +55,23 @@ public class FileSkillProfileSource implements SkillProfileSource {
         }
     }
 
+    @Override
+    public List<String> userIds() {
+        if (!Files.isDirectory(directory)) {
+            return List.of();
+        }
+        try (var files = Files.list(directory)) {
+            return files.map(p -> p.getFileName().toString())
+                    .filter(name -> name.endsWith(".yml"))
+                    .map(name -> name.substring(0, name.length() - ".yml".length()))
+                    .filter(id -> USER_ID.matcher(id).matches())
+                    .sorted()
+                    .toList();
+        } catch (IOException e) {
+            throw new InvalidProfileException("Profiles folder cannot be read", e);
+        }
+    }
+
     private SkillProfile toProfile(String userId, Object root) {
         if (!(root instanceof Map<?, ?> map)) {
             throw new InvalidProfileException("Profile of '" + userId + "' must be a YAML mapping");

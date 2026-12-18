@@ -1,11 +1,13 @@
 package com.davidemark.jobsearch.ingestion.service;
 
+import com.davidemark.jobsearch.ingestion.PostingStored;
 import com.davidemark.jobsearch.ingestion.dto.FeedPosting;
 import com.davidemark.jobsearch.ingestion.dto.ImportResult;
 import com.davidemark.jobsearch.ingestion.dto.ParsedFeed;
 import com.davidemark.jobsearch.ingestion.model.Posting;
 import com.davidemark.jobsearch.ingestion.repository.PostingRepository;
 import java.io.InputStream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +17,13 @@ public class PostingImportService {
 
     private final TeamtailorFeedParser parser;
     private final PostingRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public PostingImportService(TeamtailorFeedParser parser, PostingRepository repository) {
+    public PostingImportService(TeamtailorFeedParser parser, PostingRepository repository,
+            ApplicationEventPublisher events) {
         this.parser = parser;
         this.repository = repository;
+        this.events = events;
     }
 
     /**
@@ -39,6 +44,8 @@ public class PostingImportService {
             posting.setDescription(item.description());
             posting.setPublishedAt(item.publishedAt());
             repository.save(posting);
+            // Other modules (matching) react to this; ingestion does not know them (docs/adr/0012).
+            events.publishEvent(new PostingStored(posting.getId(), posting.getTitle(), posting.getDescription()));
             imported++;
         }
         return new ImportResult(imported, duplicates, feed.skipped());

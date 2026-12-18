@@ -116,4 +116,20 @@ class FileSkillProfileSourceTests {
 
         assertThatThrownBy(() -> source().profileFor("user-f")).isInstanceOf(InvalidProfileException.class);
     }
+
+    @Test
+    void listsTheUsersThatHaveAProfile() throws IOException {
+        // WHAT IT PROVES: the file name is the user id, and only valid ids are listed.
+        write("user-b", "skills: []");
+        write("user-a", "skills: []");
+        write("not valid", "skills: []");
+        Files.writeString(dir.resolve("notes.txt"), "not a profile");
+
+        assertThat(source().userIds()).containsExactly("user-a", "user-b");
+    }
+
+    @Test
+    void listsNoUsersWhenTheFolderDoesNotExist() {
+        assertThat(new FileSkillProfileSource(dir.resolve("missing")).userIds()).isEmpty();
+    }
 }

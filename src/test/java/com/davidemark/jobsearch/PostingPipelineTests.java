@@ -1,0 +1,107 @@
+package com.davidemark.jobsearch;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+import com.davidemark.jobsearch.ingestion.PostingStored;
+import com.davidemark.jobsearch.ingestion.service.PostingImportService;
+import com.davidemark.jobsearch.matching.model.Score;
+import com.davidemark.jobsearch.matching.repository.ScoreRepository;
+import java.io.InputStream;
+import java.time.Duration;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * The whole path from a feed to the scores: import, event, listener in another module,
+ * scores in the database (docs/adr/0011 and 0012). Real PostgreSQL, real events, no mocks.
+ *
+ * The listener runs after the commit and asynchronously, so the tests wait for the result
+ * instead of checking at once.
+ */
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+@TestPropertySource(properties = "jobsearch.profiles-dir=src/test/resources/profiles")
+class PostingPipelineTests {
+
+    @Autowired
+    PostingImportService importService;
+
+    @Autowired
+    ScoreRepository scores;
+
+    @Autowired
+    ApplicationEventPublisher publisher;
+
+    @Autowired
+    TransactionTemplate transaction;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    private InputStream sample() {
+        return getClass().getResourceAsStream("/feeds/teamtailor-sample.rss");
+    }
+
+    private void waitForEventsToBeHandled() {
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
+                assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM event_publication WHERE completion_date IS NULL", Integer.class))
+                        .isZero());
+    }
+
+    @AfterEach
+    void cleanUp() {
+        waitForEventsToBeHandled();
+        jdbc.update("DELETE FROM scores");
+        jdbc.update("DELETE FROM postings");
+        jdbc.update("DELETE FROM event_publication");
+    }
+
+    @Test
+    void importingAFeedScoresEachPostingForEachUser() {
+        // WHAT IT PROVES: ingestion and matching work together without knowing each other.
+        // 3 postings x 2 valid profiles = 6 scores; the broken profile is skipped.
+        importService.importFeed("example", sample());
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(scores.count()).isEqualTo(6));
+        assertThat(jdbc.queryForList("SELECT DISTINCT user_id FROM scores ORDER BY user_id", String.class))
+                .containsExactly("user-a", "user-b");
+    }
+
+    @Test
+    void theScoreCarriesTheReasons() {
+        importService.importFeed("example", sample());
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(scores.count()).isEqualTo(6));
+
+        List<Score> reported = scores.findByUserIdAndMeetsThresholdTrueOrderByScoreDesc("user-a");
+
+        assertThat(reported).hasSize(1);
+        assertThat(reported.get(0).getScore()).isEqualTo(13);
+        assertThat(reported.get(0).getExplanation()).isEqualTo("Java +10 (title), Kafka +3");
+        assertThat(scores.findByUserIdAndMeetsThresholdTrueOrderByScoreDesc("user-b")).isEmpty();
+    }
+
+    @Test
+    void anEventDeliveredTwiceScoresOnlyOnce() {
+        // WHAT IT PROVES: the listener is idempotent. WHY: an event that fails and is
+        // retried, or is delivered twice, must not create duplicate scores (docs/adr/0012).
+        PostingStored event = new PostingStored(9999L, "Java Developer", "Kafka");
+
+        transaction.executeWithoutResult(status -> publisher.publishEvent(event));
+        transaction.executeWithoutResult(status -> publisher.publishEvent(event));
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
+                assertThat(scores.count()).isEqualTo(2));
+        waitForEventsToBeHandled();
+        assertThat(scores.count()).isEqualTo(2);
+    }
+}

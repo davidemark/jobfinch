@@ -1,0 +1,6 @@
+skills:
+  - name: Java
+    weight: 5
+  - name: Kafka
+    weight: 3
+threshold: 8
