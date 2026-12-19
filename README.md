@@ -55,33 +55,49 @@ Every choice, with the alternatives and the reasons, is written down in
 
 ## Run it
 
-You need Java 25, Maven and Podman (or Docker) with `podman-compose` (or Docker Compose).
+You need Git and a container engine with Compose: Podman with `podman-compose`, or Docker with
+Docker Compose. You do not need Java or Maven: the application is built inside a container
+(see [docs/adr/0019](docs/adr/0019-package-the-application-as-a-container-image.md)).
 
-1. Copy `.env.example` to `.env` and keep only the lines you need. A variable left empty is
-   empty, it does not mean "use the default".
-2. Create `profiles/<id>.yml` for each user, from `examples/example-user.yml`.
-3. Create `sources.yml` with the feeds to read, from `examples/example-sources.yml`.
+1. Get the code:
+   ```
+   git clone <repository-url> project-jobsearch
+   cd project-jobsearch
+   ```
+2. Create `.env` with the database password. Use letters and numbers only:
+   ```
+   POSTGRES_PASSWORD=choose-a-password
+   ```
+   Every other setting has a default. `.env.example` lists the names. A variable that is
+   written but left empty is empty, it does not mean "use the default".
+3. Create one profile per user, in `profiles/<id>.yml`, from `examples/example-user.yml`.
+4. Create `sources.yml` with the feeds to read, from `examples/example-sources.yml`.
    Read the terms of a site before adding it.
-4. Start the database, Kafka and the mail server, build, and run:
+5. Build and start everything (the database, Kafka, the mail server and the application):
+   ```
+   podman-compose --profile app up -d --build
+   ```
+   The first build takes a few minutes. Kafka needs about 30 seconds to be ready.
+6. Look at the application and at the email:
+   ```
+   podman-compose logs -f app
+   ```
+   The digest can be read in Mailpit at `http://localhost:8025`. Nothing leaves the computer.
+7. Stop everything with `podman-compose --profile app down`. The data stays. Add `-v` to delete
+   the database too.
 
-```
-podman-compose up -d
-mvn -B package -DskipTests
-set -a; . ./.env; set +a
-PROFILES_DIR=profiles SOURCES_FILE=sources.yml java -jar target/project-jobsearch-0.0.1-SNAPSHOT.jar
-```
-
-To run the application in a container instead of `java -jar` (see
-[docs/adr/0019](docs/adr/0019-package-the-application-as-a-container-image.md)), put
-`profiles/` and `sources.yml` next to `compose.yaml` and run
-`podman-compose --profile app up -d --build`.
-Settings in `.env` reach the container too, for example `FETCH_CRON` and `DIGEST_CRON` to try
-the download and the digest at a time you choose (a Spring cron expression, in quotes).
-Logs: `podman-compose logs -f app`.
+After a change in the code: `git pull`, then step 5 again.
 
 Downloads run at 01:00, 07:00, 13:00 and 19:00 and the digest at 08:00 (Europe/Rome by
-default, see `application.yaml`). The digest can be read in Mailpit at
-`http://localhost:8025`.
+default, see `application.yaml`). To try it at once, add `FETCH_CRON`, `FETCH_ZONE`,
+`DIGEST_CRON` and `DIGEST_ZONE` to `.env` (a Spring cron expression, in quotes, for example
+`FETCH_CRON="0 20 22 * * *"` for 22:20 in the zone you set) and run step 5 again. Remove the
+lines afterwards. Every download is a request to another company's site: try it once, not often.
+
+To work on the code you also need Java 25 and Maven: see Tests below. To run the jar by hand
+instead of the container, start the services with `podman-compose up -d`, then
+`mvn -B package -DskipTests` and `java -jar target/project-jobsearch-0.0.1-SNAPSHOT.jar` with
+the variables of `.env` set (`set -a; . ./.env; set +a`).
 
 ## Tests
 
