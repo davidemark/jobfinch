@@ -1,48 +1,97 @@
 # project-jobsearch
 
-A job radar: it will watch public job feeds, score each posting against a user's skills
-and send a short digest of the ones worth reading.
+A job radar. It reads public job feeds, scores each posting against the skills of each
+user, and sends a short digest by email with the postings worth reading.
 
 The name is provisional.
 
 ## Status
 
-Early setup. **There is no application code yet**, so there is nothing to build or run.
-Everything below describes what is planned, not what exists.
+The first version (an MVP) works from the feed to the email, and it is tested. It is run by
+hand: there is no service yet, and no web interface.
 
-## Planned behaviour
+What exists:
 
-1. Fetch postings from public feeds and official job-board APIs.
-2. Normalize them into one format and drop the ones already seen.
-3. Score each posting against the skills of each user.
-4. Send each user a digest.
+| Step | What it does |
+|------|--------------|
+| Download | Reads the Teamtailor feeds of a private list of companies, four times a day |
+| Clean and store | Turns the HTML description into plain text and stores each posting once |
+| Score | Compares each posting with the skills of each user and keeps the reasons for the score |
+| Digest | Sends each user one plain-text email a day with the postings above their threshold |
 
-The service is meant to be multi-user from the start: every user has their own profile,
-skills and notification channel, and nothing is shared between users by default.
+What is planned, in this order: Kafka between the steps, Redis (deduplication and rate
+limiting), then an optional module with a local language model. Nothing of this exists yet.
 
-## Planned stack
+## How it works
 
-| Part | Role |
-|------|------|
-| Java, Spring Boot | Application and REST API |
-| PostgreSQL | Postings, users, scores |
-| Kafka | Events between the pipeline steps, so a new consumer can be added without changing the others |
-| Redis | Deduplication of seen postings, per-source rate limiting, cache of fetched pages |
-| Spring AI with a local Ollama model | Optional module, off by default: explains why a posting fits or not |
-| Testcontainers | Integration tests against real services |
-| Podman | Containers (`Containerfile`, `podman compose`) |
-| GitHub Actions | Tests only, no deployment |
+One application, split into three modules that only talk through events (see
+[docs/adr/0002](docs/adr/0002-modular-monolith.md) and
+[0012](docs/adr/0012-events-between-modules.md)):
+
+```
+ingestion  --PostingStored-->  matching  --PostingScored-->  notification
+ download, clean,               profiles, scores,             pending list,
+ store postings                 reasons                       daily digest
+```
+
+Spring Modulith checks in the build that a module does not use the inside of another one.
+Every choice, with the alternatives and the reasons, is written down in
+[docs/adr](docs/adr).
+
+## Stack
+
+| Part | Used for |
+|------|----------|
+| Java 25, Spring Boot | The application |
+| Spring Modulith | Module boundaries and events between modules |
+| PostgreSQL, Flyway, Spring Data JPA | Data, schema migrations, data access |
+| Mailpit | A fake mail server for development: no email leaves the computer |
+| Testcontainers | Tests against real PostgreSQL and Mailpit |
+| Podman or Docker | Containers for development and tests |
+| GitHub Actions | Runs the tests on every push; no deployment |
+
+## Run it
+
+You need Java 25, Maven and Podman (or Docker) with `podman-compose` (or Docker Compose).
+
+1. Copy `.env.example` to `.env` and keep only the lines you need. A variable left empty is
+   empty, it does not mean "use the default".
+2. Create `profiles/<id>.yml` for each user, from `examples/example-user.yml`.
+3. Create `sources.yml` with the feeds to read, from `examples/example-sources.yml`.
+   Read the terms of a site before adding it.
+4. Start the database and the mail server, build, and run:
+
+```
+podman-compose up -d
+mvn -B package -DskipTests
+set -a; . ./.env; set +a
+PROFILES_DIR=profiles SOURCES_FILE=sources.yml java -jar target/project-jobsearch-0.0.1-SNAPSHOT.jar
+```
+
+Downloads run at 01:00, 07:00, 13:00 and 19:00 and the digest at 08:00 (Europe/Rome by
+default, see `application.yaml`). The digest can be read in Mailpit at
+`http://localhost:8025`.
+
+## Tests
+
+`mvn verify` runs all the tests. They need a container engine: with Docker nothing else is
+needed; with Podman point Testcontainers to its socket, for example
+`DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock mvn verify`.
 
 ## Rules for the sources
 
 - Only public feeds and official APIs: nothing behind a login.
 - Respect each site's terms of use and robots rules, and leave out a source that forbids
   automated reading.
-- Rate-limit every source and identify the client honestly.
+- Rate-limit every source and identify the client honestly: the client name is
+  `project-jobsearch/<version>`, with no personal data.
+- The text of a posting comes from other people. When a language model is added, that text
+  is treated as untrusted, with protections against prompt injection designed in that step.
 
-## Configuration
+## Personal data and secrets
 
-Secrets are never committed. Local values go in `.env`, which git ignores;
+Nothing personal is committed. Profiles, the list of sources and `.env` stay outside version
+control (they are in `.gitignore`); the `examples` folder has invented values only.
 `.env.example` lists the variable names without values.
 
 ## License
