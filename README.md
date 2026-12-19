@@ -94,10 +94,31 @@ default, see `application.yaml`). To try it at once, add `FETCH_CRON`, `FETCH_ZO
 `FETCH_CRON="0 20 22 * * *"` for 22:20 in the zone you set) and run step 5 again. Remove the
 lines afterwards. Every download is a request to another company's site: try it once, not often.
 
-To work on the code you also need Java 25 and Maven: see Tests below. To run the jar by hand
-instead of the container, start the services with `podman-compose up -d`, then
-`mvn -B package -DskipTests` and `java -jar target/project-jobsearch-0.0.1-SNAPSHOT.jar` with
-the variables of `.env` set (`set -a; . ./.env; set +a`).
+### Run the jar by hand (for development)
+
+Use this when you work on the code: a change is faster to try than with a new image. You need
+Java 25 and Maven too. The database, Kafka and the mail server still run in containers; only
+the application runs on your computer.
+
+1. Start the services, without the application:
+   ```
+   podman-compose up -d
+   ```
+2. Build the jar:
+   ```
+   mvn -B package -DskipTests
+   ```
+3. Give the settings of `.env` to the application (it does not read the file by itself):
+   ```
+   set -a; . ./.env; set +a
+   ```
+4. Run it, with the folder of profiles and the list of sources:
+   ```
+   PROFILES_DIR=profiles SOURCES_FILE=sources.yml java -jar target/project-jobsearch-0.0.1-SNAPSHOT.jar
+   ```
+
+The log is in the terminal, and `Ctrl+C` stops the application. Do not run this and the
+container at the same time: both would read the same Kafka topic and download the same feeds.
 
 ## Tests
 
