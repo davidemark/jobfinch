@@ -1,0 +1,32 @@
+# Runs the tests for every push and pull request (docs/adr/0018).
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# The tests need no secrets and write nothing: read-only access is enough.
+permissions:
+  contents: read
+
+# A newer run for the same branch makes the older one useless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to a full commit; the version is in the comment (docs/adr/0018).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      # The runner has Docker, which Testcontainers uses for PostgreSQL and Mailpit.
+      - run: mvn -B -ntp verify
