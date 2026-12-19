@@ -3,10 +3,11 @@ package com.davidemark.jobsearch;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
+import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * A real PostgreSQL for tests, started by Testcontainers (see docs/adr/0007).
+ * A real PostgreSQL and a real Kafka for tests, started by Testcontainers (see docs/adr/0007).
  *
  * <p>WHY ONE SHARED CONTAINER: Spring keeps one application context per test setup, and a
  * container per context would leave several databases running at once, which is slow and
@@ -23,8 +24,13 @@ public class TestcontainersConfiguration {
 
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18-alpine");
 
+    // The same image as in compose.yaml (docs/adr/0020). Kept for the life of the JVM, for the
+    // same reason as the database.
+    private static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.4.0");
+
     static {
         POSTGRES.start();
+        KAFKA.start();
     }
 
     @Bean
@@ -33,6 +39,7 @@ public class TestcontainersConfiguration {
             registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
             registry.add("spring.datasource.username", POSTGRES::getUsername);
             registry.add("spring.datasource.password", POSTGRES::getPassword);
+            registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         };
     }
 }

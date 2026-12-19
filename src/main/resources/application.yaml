@@ -33,6 +33,12 @@ spring:
     # environment (SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD, ...), never from the repository.
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+  kafka:
+    # Kafka carries the "posting stored" event (docs/adr/0020). One node in development.
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # A new consumer group reads the topic from the start, so no posting is missed.
+      auto-offset-reset: earliest
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:jobsearch}
     username: ${POSTGRES_USER:jobsearch}

@@ -19,8 +19,10 @@ What exists:
 | Score | Compares each posting with the skills of each user and keeps the reasons for the score |
 | Digest | Sends each user one plain-text email a day with the postings above their threshold |
 
-What is planned, in this order: Kafka between the steps, Redis (deduplication and rate
-limiting), then an optional module with a local language model. Nothing of this exists yet.
+Between the first two steps the posting travels through Kafka (see
+[docs/adr/0020](docs/adr/0020-send-stored-postings-through-kafka.md)). What is planned, in this
+order: Redis (deduplication and rate limiting), then an optional module with a local language
+model. Nothing of this exists yet.
 
 ## How it works
 
@@ -30,8 +32,8 @@ One application, split into three modules that only talk through events (see
 
 ```
 ingestion  --PostingStored-->  matching  --PostingScored-->  notification
- download, clean,               profiles, scores,             pending list,
- store postings                 reasons                       daily digest
+ download, clean,   (Kafka)     profiles, scores,  (in-process)  pending list,
+ store postings                 reasons                          daily digest
 ```
 
 Spring Modulith checks in the build that a module does not use the inside of another one.
@@ -45,8 +47,9 @@ Every choice, with the alternatives and the reasons, is written down in
 | Java 25, Spring Boot | The application |
 | Spring Modulith | Module boundaries and events between modules |
 | PostgreSQL, Flyway, Spring Data JPA | Data, schema migrations, data access |
+| Kafka (KRaft, one node) | The "posting stored" event between ingestion and matching |
 | Mailpit | A fake mail server for development: no email leaves the computer |
-| Testcontainers | Tests against real PostgreSQL and Mailpit |
+| Testcontainers | Tests against real PostgreSQL, Kafka and Mailpit |
 | Podman or Docker | Containers for development and tests |
 | GitHub Actions | Runs the tests on every push; no deployment |
 
@@ -59,7 +62,7 @@ You need Java 25, Maven and Podman (or Docker) with `podman-compose` (or Docker 
 2. Create `profiles/<id>.yml` for each user, from `examples/example-user.yml`.
 3. Create `sources.yml` with the feeds to read, from `examples/example-sources.yml`.
    Read the terms of a site before adding it.
-4. Start the database and the mail server, build, and run:
+4. Start the database, Kafka and the mail server, build, and run:
 
 ```
 podman-compose up -d

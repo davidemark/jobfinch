@@ -8,15 +8,20 @@ import com.davidemark.jobsearch.matching.repository.ScoreRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.modulith.events.ApplicationModuleListener;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Scores every new posting for every user (docs/adr/0012).
+ * Scores every new posting for every user. It reads the "posting stored" event from Kafka
+ * (docs/adr/0020).
  *
- * It runs after the posting is committed, in its own transaction. If it fails, the event
- * stays unhandled and is retried, so the work is idempotent: a posting already scored for
- * a user is skipped.
+ * Kafka delivers a message at least once, so the same posting can arrive twice. The work is
+ * idempotent: a posting already scored for a user is skipped, and a score is stored only once.
+ * Each message is handled in its own transaction. If it fails, the transaction is rolled back and
+ * the message is tried again a few times; after that it goes to the dead-letter topic
+ * (see {@link KafkaErrorHandling}). A message that cannot be read as a posting event goes there at
+ * once, because trying again cannot help.
  */
 @Component
 public class PostingScoringListener {
@@ -36,8 +41,9 @@ public class PostingScoringListener {
         this.events = events;
     }
 
-    @ApplicationModuleListener
-    void on(PostingStored event) {
+    @KafkaListener(topics = "postings.stored", groupId = "matching")
+    @Transactional
+    public void on(PostingStored event) {
         for (String userId : profiles.userIds()) {
             if (scores.existsByPostingIdAndUserId(event.postingId(), userId)) {
                 continue;

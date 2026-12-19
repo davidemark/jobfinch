@@ -14,11 +14,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The whole path from a feed to the scores: import, event, listener in another module,
@@ -39,10 +39,10 @@ class PostingPipelineTests {
     ScoreRepository scores;
 
     @Autowired
-    ApplicationEventPublisher publisher;
+    KafkaTemplate<String, byte[]> kafka;
 
     @Autowired
-    TransactionTemplate transaction;
+    JsonMapper json;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -57,9 +57,10 @@ class PostingPipelineTests {
 
     private void waitForEventsToBeHandled() {
         await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
-                assertThat(jdbc.queryForObject(
-                        "SELECT count(*) FROM event_publication WHERE completion_date IS NULL", Integer.class))
-                        .isZero());
+                // The list is shown when it fails, so it is clear which event is stuck.
+                assertThat(jdbc.queryForList(
+                        "SELECT listener_id, event_type, serialized_event FROM event_publication "
+                                + "WHERE completion_date IS NULL")).isEmpty());
     }
 
     @AfterEach
@@ -138,18 +139,25 @@ class PostingPipelineTests {
     }
 
     @Test
-    void anEventDeliveredTwiceScoresOnlyOnce() {
-        // WHAT IT PROVES: the listener is idempotent. WHY: an event that fails and is
-        // retried, or is delivered twice, must not create duplicate scores (docs/adr/0012).
-        PostingStored event = new PostingStored(9999L, "Java Developer", "Kafka", "https://example.com/jobs/9999");
+    void aMessageDeliveredTwiceScoresOnlyOnce() throws Exception {
+        // WHAT IT PROVES: the Kafka listener is idempotent. WHY: Kafka delivers at least once, so
+        // after a failure the same message can arrive twice. It must not create duplicate scores
+        // or two entries for the digest (docs/adr/0012 and 0020).
+        byte[] message = json.writeValueAsBytes(
+                new PostingStored(9999L, "Java Developer", "Kafka", "https://example.com/jobs/9999"));
+        byte[] sentinel = json.writeValueAsBytes(
+                new PostingStored(10000L, "Office Assistant", "Welcome", "https://example.com/jobs/10000"));
 
-        transaction.executeWithoutResult(status -> publisher.publishEvent(event));
-        transaction.executeWithoutResult(status -> publisher.publishEvent(event));
+        kafka.send("postings.stored", "9999", message).get();
+        kafka.send("postings.stored", "9999", message).get();
+        // Messages with the same key are read in order. When the last one is handled, the two
+        // copies before it were handled too, so the check below does not depend on timing.
+        kafka.send("postings.stored", "9999", sentinel).get();
 
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
-                assertThat(scores.count()).isEqualTo(2));
-        waitForEventsToBeHandled();
-        assertThat(scores.count()).isEqualTo(2);
+        // 2 postings x 2 valid profiles
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(scores.count()).isEqualTo(4));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM scores WHERE posting_id = 9999", Integer.class))
+                .isEqualTo(2);
         // The same must hold for what is queued for the digest: one entry, not two.
         assertThat(jdbc.queryForObject("SELECT count(*) FROM pending_notifications", Integer.class)).isEqualTo(1);
     }
