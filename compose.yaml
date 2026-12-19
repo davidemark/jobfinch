@@ -61,6 +61,11 @@ services:
         condition: service_healthy
       kafka:
         condition: service_healthy
+    # Every setting in .env reaches the application, for example FETCH_CRON or DIGEST_CRON.
+    # The lines under `environment` below win over the same name in .env, because inside the
+    # container the services are found by their compose names, not by localhost.
+    env_file:
+      - .env
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:19092
       POSTGRES_HOST: postgres
