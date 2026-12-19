@@ -2,6 +2,7 @@
 
 Date: 2026-12-19
 Status: accepted
+Updated: 2026-12-19 (retries and a dead-letter topic, found while testing)
 
 ## Context
 Decision 0001 said to add Kafka after the MVP, and 0012 said an event can be published to
@@ -59,5 +60,13 @@ Kafka is added for two reasons:
   Ingestion and matching must agree on them.
 - The module boundary is still checked by Spring Modulith, and the event class stays the
   same.
+- Spring Modulith saves the event first and sends it to Kafka after the commit, in the default
+  "module listener" mode. The event stays in the publication table until Kafka accepts it. The
+  "outbox" mode of Modulith needs two other libraries and is not used.
+- A message that fails is tried again five times, one second apart, and then copied to the
+  dead-letter topic `postings.stored.DLT`. A message that cannot be read as a posting goes there
+  at once. Why: the default is one try and then skip, which would lose postings during a short
+  problem such as a database restart. The dead-letter topic keeps them, and one bad message
+  does not block the others.
 - A failure test is needed: with Kafka stopped, a stored posting must still arrive later.
 - Secrets and personal data are not sent: the event has the posting text and its link only.
