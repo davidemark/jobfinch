@@ -1,0 +1,11 @@
+# Example list of the companies to read, with invented values. The real list is a file called
+# sources.yml, outside version control (it shows where a person wants to work); its path is set
+# by SOURCES_FILE (docs/adr/0017).
+#
+# name:     a short name, kept in every posting of this source. Do not rename it later: the
+#           postings would be stored again. Letters, digits, dot, dash and underscore.
+# feed-url: the Teamtailor feed of the company, https only. Read the terms of the site before
+#           adding it.
+sources:
+  - name: example-company
+    feed-url: https://careers.example.com/jobs.rss

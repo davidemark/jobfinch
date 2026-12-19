@@ -1,6 +1,17 @@
 jobsearch:
   # Folder with one <user-id>.yml per user, outside version control (docs/adr/0010).
   profiles-dir: ${PROFILES_DIR:profiles}
+  fetch:
+    # File with the companies to read, outside version control (docs/adr/0017).
+    sources-file: ${SOURCES_FILE:sources.yml}
+    # When the feeds are downloaded: a Spring cron expression, in the given time zone. Default:
+    # 01:00, 07:00, 13:00 and 19:00, so the download of 07:00 ends before the digest of 08:00
+    # (docs/adr/0013 and 0017).
+    cron: ${FETCH_CRON:0 0 1/6 * * *}
+    zone: ${FETCH_ZONE:Europe/Rome}
+    # Limits for one download: the time for the whole answer, and its size in bytes (5 MB).
+    timeout-seconds: 30
+    max-bytes: 5242880
   notification:
     # Sender of the digest.
     from: ${MAIL_FROM:jobsearch@localhost}

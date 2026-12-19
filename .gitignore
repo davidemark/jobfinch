@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# The list of companies to read shows where a person wants to work (docs/adr/0017).
+/sources.yml
 application-local.properties
 application-local.yml
 application-local.yaml
