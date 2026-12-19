@@ -24,5 +24,27 @@ services:
       - "127.0.0.1:${MAIL_PORT:-1025}:1025"
       - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
+  # The application itself. It starts only with `podman-compose --profile app up -d`, so the
+  # normal development flow (run the jar by hand) is unchanged.
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Containerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-jobsearch}
+      POSTGRES_USER: ${POSTGRES_USER:-jobsearch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      MAIL_HOST: ${MAIL_HOST_IN_CONTAINER:-mailpit}
+      MAIL_PORT: "1025"
+    volumes:
+      - ./profiles:/config/profiles:ro
+      - ./sources.yml:/config/sources.yml:ro
+
 volumes:
   postgres-data:

@@ -1,0 +1,7 @@
+# Keep personal files and build output out of the image build.
+.git
+.env
+.env.*
+profiles
+sources.yml
+target

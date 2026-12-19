@@ -68,6 +68,11 @@ set -a; . ./.env; set +a
 PROFILES_DIR=profiles SOURCES_FILE=sources.yml java -jar target/project-jobsearch-0.0.1-SNAPSHOT.jar
 ```
 
+To run the application in a container instead of `java -jar` (see
+[docs/adr/0019](docs/adr/0019-package-the-application-as-a-container-image.md)), put
+`profiles/` and `sources.yml` next to `compose.yaml` and run
+`podman-compose --profile app up -d --build`.
+
 Downloads run at 01:00, 07:00, 13:00 and 19:00 and the digest at 08:00 (Europe/Rome by
 default, see `application.yaml`). The digest can be read in Mailpit at
 `http://localhost:8025`.
