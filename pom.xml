@@ -12,9 +12,9 @@
   </parent>
 
   <groupId>com.davidemark</groupId>
-  <artifactId>project-jobsearch</artifactId>
+  <artifactId>jobfinch</artifactId>
   <version>0.0.1-SNAPSHOT</version>
-  <name>project-jobsearch</name>
+  <name>jobfinch</name>
   <description>Job radar: reads public job feeds, scores postings, sends a digest</description>
 
   <properties>

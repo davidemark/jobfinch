@@ -1,9 +1,9 @@
-# project-jobsearch
+# JobFinch
 
 A job radar. It reads public job feeds, scores each posting against the skills of each
 user, and sends a short digest by email with the postings worth reading.
 
-The name is provisional.
+A finch is a small bird that finds things.
 
 ## Status
 
@@ -65,8 +65,8 @@ Docker Compose. You do not need Java or Maven: the application is built inside a
 
 1. Get the code:
    ```
-   git clone <repository-url> project-jobsearch
-   cd project-jobsearch
+   git clone <repository-url> jobfinch
+   cd jobfinch
    ```
 2. Create `.env` with the database password. Use letters and numbers only:
    ```
@@ -118,7 +118,7 @@ the application runs on your computer.
    ```
 4. Run it, with the folder of profiles and the list of sources:
    ```
-   PROFILES_DIR=profiles SOURCES_FILE=sources.yml java -jar target/project-jobsearch-0.0.1-SNAPSHOT.jar
+   PROFILES_DIR=profiles SOURCES_FILE=sources.yml java -jar target/jobfinch-0.0.1-SNAPSHOT.jar
    ```
 
 The log is in the terminal, and `Ctrl+C` stops the application. Do not run this and the
@@ -147,7 +147,7 @@ needed; with Podman point Testcontainers to its socket, for example
 - Respect each site's terms of use and robots rules, and leave out a source that forbids
   automated reading.
 - Rate-limit every source and identify the client honestly: the client name is
-  `project-jobsearch/<version>`, with no personal data.
+  `jobfinch/<version>`, with no personal data.
 - The text of a posting comes from other people. When a language model is added, that text
   is treated as untrusted, with protections against prompt injection designed in that step.
 

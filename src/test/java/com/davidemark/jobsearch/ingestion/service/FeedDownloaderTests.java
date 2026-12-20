@@ -47,7 +47,7 @@ class FeedDownloaderTests {
 
         download("/jobs.rss");
 
-        assertThat(server.userAgents).singleElement().asString().startsWith("project-jobsearch/").doesNotContain("@");
+        assertThat(server.userAgents).singleElement().asString().startsWith("jobfinch/").doesNotContain("@");
     }
 
     @Test

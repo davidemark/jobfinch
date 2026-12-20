@@ -38,7 +38,7 @@ public class FeedDownloader {
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
         String version = FeedDownloader.class.getPackage().getImplementationVersion();
-        this.userAgent = "project-jobsearch/" + (version == null ? "dev" : version);
+        this.userAgent = "jobfinch/" + (version == null ? "dev" : version);
     }
 
     /** @throws FeedDownloadException if the feed cannot be downloaded */

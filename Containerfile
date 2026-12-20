@@ -14,7 +14,7 @@ FROM docker.io/library/eclipse-temurin:25-jre
 # A normal user, so a bug in the application does not run as root in the container.
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin jobsearch
 WORKDIR /app
-COPY --from=build /build/target/project-jobsearch-*.jar app.jar
+COPY --from=build /build/target/jobfinch-*.jar app.jar
 USER 10001
 # Profiles and the list of sources are not in the image: they are personal and are mounted
 # at run time (see compose.yaml).

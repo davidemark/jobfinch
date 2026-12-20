@@ -22,7 +22,7 @@ jobsearch:
 
 spring:
   application:
-    name: project-jobsearch
+    name: jobfinch
   messages:
     # The texts of the email, one file per language (docs/adr/0015). English is the default and
     # the fallback: the language of the computer running the application must not matter.
