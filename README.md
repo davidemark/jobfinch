@@ -20,9 +20,13 @@ What exists:
 | Digest | Sends each user one plain-text email a day with the postings above their threshold |
 
 Between the first two steps the posting travels through Kafka (see
-[docs/adr/0020](docs/adr/0020-send-stored-postings-through-kafka.md)). What is planned, in this
-order: Redis (deduplication and rate limiting), then an optional module with a local language
-model. Nothing of this exists yet.
+[docs/adr/0020](docs/adr/0020-send-stored-postings-through-kafka.md)).
+
+Planned, not built, in no fixed order: a filter by country, a real mail server, a service that
+starts the application with the computer, and an optional module with a local language model.
+Redis is a possible later step, as a learning goal and only for a real use, such as a limit of
+requests per site: see [docs/adr/0021](docs/adr/0021-scale-limits-and-what-would-change.md) for
+why the application does not need it today.
 
 ## How it works
 
@@ -125,6 +129,17 @@ container at the same time: both would read the same Kafka topic and download th
 `mvn verify` runs all the tests. They need a container engine: with Docker nothing else is
 needed; with Podman point Testcontainers to its socket, for example
 `DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock mvn verify`.
+
+## Limits
+
+- **Run one copy only.** The download and the digest are scheduled inside the application, so
+  two copies would download every feed twice and send every digest twice.
+- It does not look at where a job is: it reads every posting of the feeds in `sources.yml` and
+  scores it by words only. Choose sources of the countries you want.
+- Profiles are files and the application has no web interface. It is built for one person or a
+  few.
+- [docs/adr/0021](docs/adr/0021-scale-limits-and-what-would-change.md) says what would break
+  first with many users and what would change.
 
 ## Rules for the sources
 
