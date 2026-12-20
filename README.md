@@ -159,5 +159,7 @@ control (they are in `.gitignore`); the `examples` folder has invented values on
 
 ## License
 
-All rights reserved, see [LICENSE](LICENSE). No permission is granted to use, copy,
-modify or redistribute this code.
+Copyright (c) 2026 Davide Mark Sardella. All rights reserved, see [LICENSE](LICENSE). The code is
+published to be read and evaluated. No permission is granted to use, copy, modify or
+redistribute it. Outside contributions are not accepted, see
+[docs/adr/0022](docs/adr/0022-keep-all-rights-reserved.md).
