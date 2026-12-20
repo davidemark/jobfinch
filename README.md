@@ -65,7 +65,7 @@ Docker Compose. You do not need Java or Maven: the application is built inside a
 
 1. Get the code:
    ```
-   git clone <repository-url> jobfinch
+   git clone https://github.com/davidemark/jobfinch.git
    cd jobfinch
    ```
 2. Create `.env` with the database password. Use letters and numbers only:
