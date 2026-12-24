@@ -24,6 +24,9 @@ normal user (not root), with systemd "quadlet" files.
      Here the host is `MAIL_HOST`, not `MAIL_HOST_IN_CONTAINER`.
    - `sources.yml`: the feeds to read.
    - `profiles/<user>.yml`: one file per user (see `examples/example-user.yml`).
+   `sources.yml` and the profiles must be readable by the application inside the container, which
+   runs as another user id: `chmod 644 sources.yml profiles/*.yml` and `chmod 755 profiles`. The
+   env file stays `600`; the folder `~/.config/jobfinch` stays `700` (private).
 3. Run `sh deploy/install.sh` again: it starts the application and the daily backup.
 
 The download times and the digest time are written in `quadlet/jobfinch-app.container`
