@@ -48,3 +48,21 @@ spring:
       # Flyway owns the schema (see docs/adr/0008 and 0009): Hibernate only checks it.
       ddl-auto: validate
     open-in-view: false
+
+---
+# Profile "no-kafka" (docs/adr/0023): the same application without Kafka, for a computer that
+# cannot spare the memory of a broker. Start it with SPRING_PROFILES_ACTIVE=no-kafka. The event
+# "posting stored" is then handled inside the application, and Spring Modulith keeps it in the
+# database until it is handled, so a stop in the middle loses nothing: events that did not finish
+# are sent again at the next start. Everything else is the same.
+spring:
+  config:
+    activate:
+      on-profile: no-kafka
+  autoconfigure:
+    exclude: org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration
+  modulith:
+    events:
+      externalization:
+        enabled: false
+      republish-outstanding-events-on-restart: true

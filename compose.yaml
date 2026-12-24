@@ -53,7 +53,7 @@ services:
 
   # The application itself. It starts only with `podman-compose --profile app up -d`, so the
   # normal development flow (run the jar by hand) is unchanged.
-  app:
+  app: &app
     profiles: ["app"]
     build:
       context: .
@@ -68,7 +68,7 @@ services:
     # container the services are found by their compose names, not by localhost.
     env_file:
       - .env
-    environment:
+    environment: &app-env
       KAFKA_BOOTSTRAP_SERVERS: kafka:19092
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
@@ -80,6 +80,19 @@ services:
     volumes:
       - ./profiles:/config/profiles:ro
       - ./sources.yml:/config/sources.yml:ro
+
+  # The same application without Kafka (docs/adr/0023), for a computer with little memory. Start
+  # only the services you need, so Kafka does not start:
+  #   podman-compose --profile app-no-kafka up -d postgres mailpit app-no-kafka
+  app-no-kafka:
+    <<: *app
+    profiles: ["app-no-kafka"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      SPRING_PROFILES_ACTIVE: no-kafka
 
 volumes:
   postgres-data:

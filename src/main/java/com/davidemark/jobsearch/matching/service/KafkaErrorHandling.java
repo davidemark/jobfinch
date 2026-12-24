@@ -3,6 +3,7 @@ package com.davidemark.jobsearch.matching.service;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
@@ -21,6 +22,7 @@ import org.springframework.util.backoff.FixedBackOff;
  * same way every time. It goes to the dead-letter topic at once.
  */
 @Configuration(proxyBeanMethods = false)
+@Profile("!no-kafka")
 class KafkaErrorHandling {
 
     @Bean
