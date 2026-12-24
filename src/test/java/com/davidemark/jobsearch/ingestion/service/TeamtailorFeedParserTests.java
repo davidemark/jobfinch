@@ -98,4 +98,26 @@ class TeamtailorFeedParserTests {
                 java.util.List.of(), java.util.List.of("Singapore"));
         assertThat(postings).extracting(FeedPosting::remote).containsExactly(false, false, true, false, false);
     }
+
+    @Test
+    void theCompanyIsTheTitleOfTheFeedNotTheTitleOfAnItem() {
+        // WHAT IT PROVES: the items have no company field (only a department), so the name of the
+        // company is the title of the feed (docs/adr/0027). Every posting of a feed gets it.
+        var postings = parser.parse(getClass().getResourceAsStream("/feeds/teamtailor-locations.rss")).postings();
+
+        assertThat(postings).extracting(FeedPosting::company).containsOnly("Example Company");
+    }
+
+    @Test
+    void aFeedWithoutATitleGivesNoCompany() {
+        // WHY: nothing is shown instead of an empty name.
+        String xml = """
+                <rss version="2.0"><channel><title>   </title>
+                <item><title>Java</title><link>https://x.example/1</link><guid>g1</guid></item>
+                </channel></rss>""";
+
+        var postings = parser.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).postings();
+
+        assertThat(postings).extracting(FeedPosting::company).containsExactly((String) null);
+    }
 }

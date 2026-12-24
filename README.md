@@ -180,6 +180,7 @@ application. See [docs/adr/0024](docs/adr/0024-retry-and-report-events-that-did-
 
 - **Run one copy only.** The download and the digest are scheduled inside the application, so
   two copies would download every feed twice and send every digest twice.
+- Company: the digest shows "Title · Company". The company is the title of the feed (see [docs/adr/0027](docs/adr/0027-show-the-company-in-the-digest.md)).
 - Places: a posting is scored if it is in one of the `countries` of your profile, or the feed says it
   is fully remote, or the feed gives no country (see
   [docs/adr/0025](docs/adr/0025-filter-postings-by-country.md)). Without the list every country is

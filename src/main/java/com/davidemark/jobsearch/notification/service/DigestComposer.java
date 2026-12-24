@@ -35,7 +35,7 @@ public class DigestComposer {
         int position = 1;
         for (PendingNotification entry : entries) {
             body.append(messages.getMessage("digest.entry", new Object[] {
-                    position++, entry.getTitle(), entry.getScore(), entry.getExplanation(), entry.getUrl()
+                    position++, withCompany(entry), entry.getScore(), entry.getExplanation(), entry.getUrl()
             }, locale)).append("\n\n");
         }
         body.append(messages.getMessage("digest.footer", null, locale)).append('\n');
@@ -55,7 +55,10 @@ public class DigestComposer {
         int position = 1;
         for (PendingNotification entry : entries) {
             html.append("<div style=\"border-top:1px solid #e6e0d4;padding:12px 0\">\n<div style=\"font-weight:bold\">")
-                    .append(position++).append(". ").append(escape(entry.getTitle())).append("</div>\n")
+                    .append(position++).append(". ").append(escape(entry.getTitle()))
+                    .append(entry.getCompany() == null || entry.getCompany().isBlank() ? ""
+                            : " &middot; " + escape(entry.getCompany().trim()))
+                    .append("</div>\n")
                     .append("<div style=\"color:#6b5d50;font-size:13px\">")
                     .append(escape(messages.getMessage("digest.html.score", new Object[] {entry.getScore()}, locale)))
                     .append("</div>\n<div style=\"font-size:14px;margin:4px 0\">")
@@ -70,6 +73,12 @@ public class DigestComposer {
         html.append("<p style=\"margin:16px 0 0;color:#6b5d50;font-size:12px\">")
                 .append(escape(messages.getMessage("digest.footer", null, locale))).append("</p>\n</div>\n</body></html>\n");
         return html.toString();
+    }
+
+    /** "Title · Company"; just the title when the company is unknown (docs/adr/0027). */
+    private static String withCompany(PendingNotification entry) {
+        String company = entry.getCompany();
+        return company == null || company.isBlank() ? entry.getTitle() : entry.getTitle() + " \u00b7 " + company.trim();
     }
 
     /** Only http and https links become clickable: a feed must not be able to put "javascript:" in a mail. */

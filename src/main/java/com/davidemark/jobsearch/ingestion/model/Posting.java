@@ -51,6 +51,9 @@ public class Posting {
     @Column(nullable = false)
     private boolean remote;
 
+    // The company that publishes the feed, or null (docs/adr/0027).
+    private String company;
+
     @Column(name = "fetched_at", nullable = false)
     private Instant fetchedAt = Instant.now();
 
@@ -82,4 +85,6 @@ public class Posting {
     public void setPublishedAt(Instant publishedAt) { this.publishedAt = publishedAt; }
     public void setCountries(List<String> countries) { this.countries = countries == null ? List.of() : List.copyOf(countries); }
     public void setRemote(boolean remote) { this.remote = remote; }
+    public String getCompany() { return company; }
+    public void setCompany(String company) { this.company = company; }
 }

@@ -21,13 +21,19 @@ public interface PendingNotificationRepository extends JpaRepository<PendingNoti
      */
     @Modifying
     @Query(value = """
-            INSERT INTO pending_notifications (user_id, posting_id, title, url, score, explanation)
-            VALUES (:userId, :postingId, :title, :url, :score, :explanation)
+            INSERT INTO pending_notifications (user_id, posting_id, title, url, score, explanation, company)
+            VALUES (:userId, :postingId, :title, :url, :score, :explanation, CAST(:company AS TEXT))
             ON CONFLICT (user_id, posting_id) DO NOTHING
             """, nativeQuery = true)
     int insertIfAbsent(@Param("userId") String userId, @Param("postingId") Long postingId,
             @Param("title") String title, @Param("url") String url, @Param("score") int score,
-            @Param("explanation") String explanation);
+            @Param("explanation") String explanation, @Param("company") String company);
+
+    /** An entry without a company name. */
+    default int insertIfAbsent(String userId, Long postingId, String title, String url, int score,
+            String explanation) {
+        return insertIfAbsent(userId, postingId, title, url, score, explanation, null);
+    }
 
     List<PendingNotification> findByUserIdAndSentAtIsNullOrderByScoreDescIdAsc(String userId);
 

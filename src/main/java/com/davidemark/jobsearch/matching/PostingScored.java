@@ -11,5 +11,6 @@ public record PostingScored(
         String title,
         String url,
         int score,
-        String explanation) {
+        String explanation,
+        String company) {
 }

@@ -8,6 +8,7 @@ import java.util.List;
  *
  * @param countries names of the countries of its locations, as the feed writes them (may be empty)
  * @param remote    true if the feed says the job is fully remote
+ * @param company   the company that publishes the feed (the title of the feed), or null if it has none
  */
 public record FeedPosting(
         String externalId,
@@ -16,7 +17,8 @@ public record FeedPosting(
         String url,
         Instant publishedAt,
         List<String> countries,
-        boolean remote) {
+        boolean remote,
+        String company) {
 
     public FeedPosting {
         countries = countries == null ? List.of() : List.copyOf(countries);

@@ -114,4 +114,29 @@ class DigestComposerTests {
 
         assertThat(digest.html()).doesNotContain("javascript:", "<a href");
     }
+
+    @Test
+    void showsTheCompanyAfterTheTitleInTextAndHtml() {
+        // WHAT IT PROVES: "Title · Company" in the plain text and in the HTML (docs/adr/0027).
+        PendingNotification withCompany = new PendingNotification("user-a", 1L, "DevOps Engineer",
+                "https://example.com/1", 8, "Java +5", "Acme & Sons");
+
+        Digest digest = composer.compose(List.of(withCompany), "en");
+
+        assertThat(digest.body()).contains("1. DevOps Engineer \u00b7 Acme & Sons (score 8)");
+        assertThat(digest.html()).contains("1. DevOps Engineer &middot; Acme &amp; Sons");
+    }
+
+    @Test
+    void showsNoDotWhenTheCompanyIsUnknownOrEmpty() {
+        // WHY: "DevOps Engineer ·" with nothing after the dot would look like a mistake.
+        PendingNotification none = new PendingNotification("user-a", 1L, "No company", "https://example.com/1", 8, "x");
+        PendingNotification blank = new PendingNotification("user-a", 2L, "Blank company", "https://example.com/2", 8, "x", "  ");
+
+        Digest digest = composer.compose(List.of(none, blank), "en");
+
+        assertThat(digest.body()).contains("1. No company (score 8)", "2. Blank company (score 8)")
+                .doesNotContain("\u00b7");
+        assertThat(digest.html()).doesNotContain("&middot;");
+    }
 }

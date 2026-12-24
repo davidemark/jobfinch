@@ -21,6 +21,6 @@ public class PostingScoredListener {
     @ApplicationModuleListener
     void on(PostingScored event) {
         pending.insertIfAbsent(event.userId(), event.postingId(), event.title(), event.url(),
-                event.score(), event.explanation());
+                event.score(), event.explanation(), event.company());
     }
 }

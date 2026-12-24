@@ -65,7 +65,7 @@ class PostingScoringService {
             // redelivered event cannot announce the same posting twice (docs/adr/0014).
             if (stored == 1 && result.meetsThreshold()) {
                 events.publishEvent(new PostingScored(userId, event.postingId(), event.title(), event.url(),
-                        result.score(), result.explanation()));
+                        result.score(), result.explanation(), event.company()));
             }
         }
     }

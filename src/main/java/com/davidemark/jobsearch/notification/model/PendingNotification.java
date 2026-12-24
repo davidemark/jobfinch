@@ -35,6 +35,9 @@ public class PendingNotification {
     @Column(nullable = false)
     private String explanation;
 
+    // The company that published the posting; null if unknown (docs/adr/0027).
+    private String company;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -56,6 +59,13 @@ public class PendingNotification {
         this.explanation = explanation;
     }
 
+    /** A new entry with the company that published the posting. */
+    public PendingNotification(String userId, Long postingId, String title, String url, int score,
+            String explanation, String company) {
+        this(userId, postingId, title, url, score, explanation);
+        this.company = company;
+    }
+
     public Long getId() { return id; }
     public String getUserId() { return userId; }
     public Long getPostingId() { return postingId; }
@@ -63,6 +73,7 @@ public class PendingNotification {
     public String getUrl() { return url; }
     public int getScore() { return score; }
     public String getExplanation() { return explanation; }
+    public String getCompany() { return company; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getSentAt() { return sentAt; }
 }

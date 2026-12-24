@@ -61,6 +61,19 @@ class CountryFilterPipelineTests {
     }
 
     @Test
+    void theCompanyIsStoredAndReachesTheWaitingNotifications() {
+        // WHAT IT PROVES: the name of the company goes from the feed through the posting, the events
+        // and the scoring to the entry that waits for the digest (docs/adr/0027).
+        importService.importFeed("example", getClass().getResourceAsStream("/feeds/teamtailor-locations.rss"));
+
+        assertThat(jdbc.queryForList("SELECT DISTINCT company FROM postings", String.class))
+                .containsExactly("Example Company");
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
+                assertThat(jdbc.queryForList("SELECT DISTINCT company FROM pending_notifications", String.class))
+                        .containsExactly("Example Company"));
+    }
+
+    @Test
     void thePlaceAndTheRemoteStatusAreStoredWithThePosting() {
         importService.importFeed("example", getClass().getResourceAsStream("/feeds/teamtailor-locations.rss"));
 

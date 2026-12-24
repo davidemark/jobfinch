@@ -17,10 +17,11 @@ import org.springframework.modulith.events.Externalized;
  *
  * <p>{@code countries} and {@code remote} were added later (docs/adr/0025). A message sent before
  * has neither: it reads as no country and not remote, which means "unknown" and is kept.
+ * {@code company} was added by record 0027; an older message has none (null).
  */
 @Externalized("postings.stored::#{#this.postingId()}")
 public record PostingStored(Long postingId, String title, String description, String url,
-        List<String> countries, boolean remote) {
+        List<String> countries, boolean remote, String company) {
 
     public PostingStored {
         countries = countries == null ? List.of() : List.copyOf(countries);
@@ -28,6 +29,12 @@ public record PostingStored(Long postingId, String title, String description, St
 
     /** A posting with no country and not remote, for tests and old messages. */
     public PostingStored(Long postingId, String title, String description, String url) {
-        this(postingId, title, description, url, List.of(), false);
+        this(postingId, title, description, url, List.of(), false, null);
+    }
+
+    /** Without a company, for the code and the messages that came before record 0027. */
+    public PostingStored(Long postingId, String title, String description, String url,
+            List<String> countries, boolean remote) {
+        this(postingId, title, description, url, countries, remote, null);
     }
 }

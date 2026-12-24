@@ -31,8 +31,11 @@ public class TeamtailorFeedParser {
 
     public ParsedFeed parse(InputStream xml) {
         NodeList items;
+        String company;
         try {
-            items = newBuilderFactory().newDocumentBuilder().parse(xml).getElementsByTagName("item");
+            org.w3c.dom.Document document = newBuilderFactory().newDocumentBuilder().parse(xml);
+            items = document.getElementsByTagName("item");
+            company = companyName(document);
         } catch (ParserConfigurationException | SAXException | IOException e) {
             throw new FeedParseException("Could not read the feed", e);
         }
@@ -49,9 +52,28 @@ public class TeamtailorFeedParser {
                 continue;
             }
             postings.add(new FeedPosting(guid, title, text(item, "description"), link,
-                    date(text(item, "pubDate")), countries(item), isFullyRemote(text(item, "remoteStatus"))));
+                    date(text(item, "pubDate")), countries(item), isFullyRemote(text(item, "remoteStatus")), company));
         }
         return new ParsedFeed(postings, skipped);
+    }
+
+    /**
+     * The company is the title of the feed itself (the first "title" inside "channel", not the one of an
+     * item): Teamtailor puts the name of the career site there. The items have no company field, only
+     * a department. Null if the feed has no title (docs/adr/0027).
+     */
+    private static String companyName(org.w3c.dom.Document document) {
+        NodeList channels = document.getElementsByTagName("channel");
+        if (channels.getLength() == 0) {
+            return null;
+        }
+        for (org.w3c.dom.Node child = channels.item(0).getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element element && "title".equals(element.getTagName())) {
+                String name = element.getTextContent() == null ? "" : element.getTextContent().trim();
+                return name.isEmpty() ? null : name;
+            }
+        }
+        return null;
     }
 
     /** Feeds come from outside, so DOCTYPE and external entities are refused (XXE). */
