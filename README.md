@@ -22,7 +22,7 @@ What exists:
 Between the first two steps the posting travels through Kafka (see
 [docs/adr/0020](docs/adr/0020-send-stored-postings-through-kafka.md)).
 
-Planned, not built, in no fixed order: a filter by country, a real mail server, a service that
+Planned, not built, in no fixed order: a real mail server, a service that
 starts the application with the computer, and an optional module with a local language model.
 Redis is a possible later step, as a learning goal and only for a real use, such as a limit of
 requests per site: see [docs/adr/0021](docs/adr/0021-scale-limits-and-what-would-change.md) for
@@ -156,8 +156,10 @@ application. See [docs/adr/0024](docs/adr/0024-retry-and-report-events-that-did-
 
 - **Run one copy only.** The download and the digest are scheduled inside the application, so
   two copies would download every feed twice and send every digest twice.
-- It does not look at where a job is: it reads every posting of the feeds in `sources.yml` and
-  scores it by words only. Choose sources of the countries you want.
+- Places: a posting is scored if it is in one of the `countries` of your profile, or the feed says it
+  is fully remote, or the feed gives no country (see
+  [docs/adr/0025](docs/adr/0025-filter-postings-by-country.md)). Without the list every country is
+  accepted. Only the Teamtailor feed gives places for now.
 - Profiles are files and the application has no web interface. It is built for one person or a
   few.
 - [docs/adr/0021](docs/adr/0021-scale-limits-and-what-would-change.md) says what would break
