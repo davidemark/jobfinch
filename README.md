@@ -98,7 +98,22 @@ default, see `application.yaml`). To try it at once, add `FETCH_CRON`, `FETCH_ZO
 `FETCH_CRON="0 20 22 * * *"` for 22:20 in the zone you set) and run step 5 again. Remove the
 lines afterwards. Every download is a request to another company's site: try it once, not often.
 
-### Run the jar by hand (for development)
+### Run without Kafka (small computers)
+
+Kafka uses about half of the memory of the whole stack (see
+[docs/adr/0023](docs/adr/0023-make-kafka-optional-for-small-computers.md)). On a small computer,
+start the application with the profile `no-kafka`. Then the event "posting stored" is handled
+inside the application and no broker is needed:
+
+```
+podman-compose --profile app-no-kafka up -d --build postgres mailpit app-no-kafka
+```
+
+Name the services as shown, so Kafka does not start. The same switch works for the jar:
+`SPRING_PROFILES_ACTIVE=no-kafka`. Kafka stays the normal way and is what the tests use, apart
+from one test that runs the whole path with the profile.
+
+## Run the jar by hand (for development)
 
 Use this when you work on the code: a change is faster to try than with a new image. You need
 Java 25 and Maven too. The database, Kafka and the mail server still run in containers; only

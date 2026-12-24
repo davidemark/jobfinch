@@ -70,3 +70,5 @@ Kafka is added for two reasons:
   does not block the others.
 - A failure test is needed: with Kafka stopped, a stored posting must still arrive later.
 - Secrets and personal data are not sent: the event has the posting text and its link only.
+
+See also 0023: the application can run without Kafka on a small computer.
