@@ -19,6 +19,13 @@ jobsearch:
     # in the given time zone. Default: every day at 08:00 (docs/adr/0013).
     digest-cron: ${DIGEST_CRON:0 0 8 * * *}
     zone: ${DIGEST_ZONE:Europe/Rome}
+  events:
+    # Events that did not finish (for example because Kafka was down) are looked at every
+    # retry-interval, and sent again when they are older than retry-after (docs/adr/0024).
+    # If one is still not finished after alert-after, an ERROR is written to the log.
+    retry-interval: ${EVENTS_RETRY_INTERVAL:PT5M}
+    retry-after: PT2M
+    alert-after: PT30M
 
 spring:
   application:

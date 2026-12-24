@@ -33,6 +33,31 @@ public class TestcontainersConfiguration {
         KAFKA.start();
     }
 
+    /**
+     * Freezes the Kafka container, as if the broker were down (it does not answer, and keeps its
+     * data). The same container must be started again with {@link #resumeKafka()}: it keeps its
+     * address, so the other tests are not affected.
+     */
+    static void pauseKafka() {
+        withRetry(() -> KAFKA.getDockerClient().pauseContainerCmd(KAFKA.getContainerId()).exec());
+    }
+
+    static void resumeKafka() {
+        withRetry(() -> KAFKA.getDockerClient().unpauseContainerCmd(KAFKA.getContainerId()).exec());
+    }
+
+    /**
+     * The connection to the container engine can be closed while a test waits ("Broken pipe"),
+     * so the first call after a long wait may fail. A second call opens a new connection.
+     */
+    private static void withRetry(Runnable call) {
+        try {
+            call.run();
+        } catch (RuntimeException firstFailure) {
+            call.run();
+        }
+    }
+
     @Bean
     DynamicPropertyRegistrar postgresProperties() {
         return registry -> {
