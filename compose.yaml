@@ -76,7 +76,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-jobsearch}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       MAIL_HOST: ${MAIL_HOST_IN_CONTAINER:-mailpit}
-      MAIL_PORT: "1025"
+      MAIL_PORT: ${MAIL_PORT_IN_CONTAINER:-1025}
     volumes:
       - ./profiles:/config/profiles:ro
       - ./sources.yml:/config/sources.yml:ro

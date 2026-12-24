@@ -98,7 +98,29 @@ default, see `application.yaml`). To try it at once, add `FETCH_CRON`, `FETCH_ZO
 `FETCH_CRON="0 20 22 * * *"` for 22:20 in the zone you set) and run step 5 again. Remove the
 lines afterwards. Every download is a request to another company's site: try it once, not often.
 
-### Run without Kafka (small computers)
+### Send real emails
+
+By default the digest goes to Mailpit, a fake mail server that shows the emails in a web page.
+To send real emails, put the settings of a mail service in `.env` (never in the repository). The
+service gives you the host, the port, a user name and a password. Keep only the lines you need:
+
+```
+MAIL_HOST_IN_CONTAINER=<smtp host of the service>
+MAIL_PORT_IN_CONTAINER=587
+MAIL_USERNAME=<user name>
+MAIL_PASSWORD=<password>
+MAIL_AUTH=true
+MAIL_STARTTLS=true
+MAIL_FROM=<an address the service allows to send from>
+```
+
+`MAIL_HOST_IN_CONTAINER` and `MAIL_PORT_IN_CONTAINER` are for the application in a container. For
+the jar run by hand use `MAIL_HOST` and `MAIL_PORT` instead. Use port 587 (or the one the service
+gives for STARTTLS). Most services only send from an address of a domain you have verified with
+them. The address that receives the digest is in the profile of each user. A test service that
+only catches emails (a "sandbox") does not send them to real inboxes.
+
+## Run without Kafka (small computers)
 
 Kafka uses about half of the memory of the whole stack (see
 [docs/adr/0023](docs/adr/0023-make-kafka-optional-for-small-computers.md)). On a small computer,
