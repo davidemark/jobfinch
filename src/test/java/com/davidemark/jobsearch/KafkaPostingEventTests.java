@@ -94,7 +94,7 @@ class KafkaPostingEventTests {
 
         JsonNode first = byKey.values().stream()
                 .filter(m -> m.get("title").asString().equals("Backend Developer (Java)")).findFirst().orElseThrow();
-        assertThat(first.propertyNames()).containsExactlyInAnyOrder("postingId", "title", "description", "url");
+        assertThat(first.propertyNames()).containsExactlyInAnyOrder("postingId", "title", "description", "url", "countries", "remote");
         assertThat(first.get("url").asString()).isEqualTo("https://careers.example.com/jobs/1-backend-developer");
         assertThat(byKey.get(first.get("postingId").asString())).isEqualTo(first);
     }

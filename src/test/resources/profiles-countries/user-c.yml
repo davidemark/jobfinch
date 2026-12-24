@@ -1,0 +1,5 @@
+skills:
+  - name: Java
+    weight: 5
+threshold: 1
+countries: [Denmark, " Sweden "]

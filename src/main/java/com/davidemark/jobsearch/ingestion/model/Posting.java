@@ -7,6 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.List;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** A job posting read from a public source. */
 @Entity
@@ -39,6 +42,15 @@ public class Posting {
     @Column(name = "published_at")
     private Instant publishedAt;
 
+    // Countries of the locations as the feed wrote them; empty if the feed gave none (docs/adr/0025).
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(nullable = false, columnDefinition = "text[]")
+    private List<String> countries = List.of();
+
+    // True if the feed says the job is fully remote.
+    @Column(nullable = false)
+    private boolean remote;
+
     @Column(name = "fetched_at", nullable = false)
     private Instant fetchedAt = Instant.now();
 
@@ -62,8 +74,12 @@ public class Posting {
     public String getUrl() { return url; }
     public Instant getPublishedAt() { return publishedAt; }
     public Instant getFetchedAt() { return fetchedAt; }
+    public List<String> getCountries() { return countries; }
+    public boolean isRemote() { return remote; }
 
     public void setDescription(String description) { this.description = description; }
     public void setDescriptionText(String descriptionText) { this.descriptionText = descriptionText; }
     public void setPublishedAt(Instant publishedAt) { this.publishedAt = publishedAt; }
+    public void setCountries(List<String> countries) { this.countries = countries == null ? List.of() : List.copyOf(countries); }
+    public void setRemote(boolean remote) { this.remote = remote; }
 }

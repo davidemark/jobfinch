@@ -84,7 +84,25 @@ public class FileSkillProfileSource implements SkillProfileSource {
         }
         int threshold = map.get("threshold") instanceof Number n ? n.intValue() : 1;
         return new SkillProfile(userId, email, language, skills(userId, map.get("skills")),
-                skills(userId, map.get("avoid")), threshold);
+                skills(userId, map.get("avoid")), threshold, countries(userId, map.get("countries")));
+    }
+
+    /** The optional list of countries; each one must be a plain text. */
+    private List<String> countries(String userId, Object value) {
+        if (value == null) {
+            return List.of();
+        }
+        if (!(value instanceof List<?> list)) {
+            throw new InvalidProfileException("Profile of '" + userId + "': countries must be a list of names");
+        }
+        List<String> countries = new ArrayList<>();
+        for (Object item : list) {
+            if (!(item instanceof String name) || name.isBlank()) {
+                throw new InvalidProfileException("Profile of '" + userId + "': each country must be a name");
+            }
+            countries.add(name.trim());
+        }
+        return countries;
     }
 
     private List<Skill> skills(String userId, Object value) {

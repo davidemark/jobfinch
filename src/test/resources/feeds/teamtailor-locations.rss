@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented sample with places and remote work, shaped like the feed of a Teamtailor career site. -->
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Example Company</title>
+    <description>Current job openings</description>
+    <link>https://careers.example.com/jobs</link>
+    <item>
+      <title>Java Developer in Denmark</title>
+      <description>&lt;p&gt;Java.&lt;/p&gt;</description>
+      <link>https://careers.example.com/jobs/10-java-denmark</link>
+      <remoteStatus>none</remoteStatus>
+      <guid>aaaaaaaa-0000-4000-8000-000000000001</guid>
+      <tt:locations>
+        <tt:location><tt:city>Aalborg</tt:city><tt:country>Denmark</tt:country></tt:location>
+        <tt:location><tt:city>Copenhagen</tt:city><tt:country>Denmark</tt:country></tt:location>
+      </tt:locations>
+    </item>
+    <item>
+      <title>Java Developer in Sweden or Germany</title>
+      <description>&lt;p&gt;Java.&lt;/p&gt;</description>
+      <link>https://careers.example.com/jobs/11-java-sweden-germany</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>aaaaaaaa-0000-4000-8000-000000000002</guid>
+      <tt:locations>
+        <tt:location><tt:city>Berlin</tt:city><tt:country>germany</tt:country></tt:location>
+        <tt:location><tt:city>Malmo</tt:city><tt:country>Sweden</tt:country></tt:location>
+      </tt:locations>
+    </item>
+    <item>
+      <title>Remote Java Engineer based in Germany</title>
+      <description>&lt;p&gt;Java.&lt;/p&gt;</description>
+      <link>https://careers.example.com/jobs/12-java-remote-germany</link>
+      <remoteStatus>fully</remoteStatus>
+      <guid>aaaaaaaa-0000-4000-8000-000000000003</guid>
+      <tt:locations>
+        <tt:location><tt:city>Berlin</tt:city><tt:country>Germany</tt:country></tt:location>
+      </tt:locations>
+    </item>
+    <item>
+      <title>Java Developer without a place</title>
+      <description>&lt;p&gt;Java.&lt;/p&gt;</description>
+      <link>https://careers.example.com/jobs/13-java-no-place</link>
+      <guid>aaaaaaaa-0000-4000-8000-000000000004</guid>
+    </item>
+    <item>
+      <title>Java Developer in Singapore</title>
+      <description>&lt;p&gt;Java.&lt;/p&gt;</description>
+      <link>https://careers.example.com/jobs/14-java-singapore</link>
+      <remoteStatus>onsite</remoteStatus>
+      <guid>aaaaaaaa-0000-4000-8000-000000000005</guid>
+      <tt:locations>
+        <tt:location><tt:city>Singapore</tt:city><tt:country>Singapore</tt:country></tt:location>
+      </tt:locations>
+    </item>
+  </channel>
+</rss>

@@ -46,10 +46,12 @@ public class PostingImportService {
             posting.setDescription(item.description());
             posting.setDescriptionText(cleaner.toText(item.description()));
             posting.setPublishedAt(item.publishedAt());
+            posting.setCountries(item.countries());
+            posting.setRemote(item.remote());
             repository.save(posting);
             // Other modules (matching) react to this; ingestion does not know them (docs/adr/0012).
             events.publishEvent(new PostingStored(posting.getId(), posting.getTitle(), posting.getDescriptionText(),
-                    posting.getUrl()));
+                    posting.getUrl(), posting.getCountries(), posting.isRemote()));
             imported++;
         }
         return new ImportResult(imported, duplicates, feed.skipped());

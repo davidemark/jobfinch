@@ -52,6 +52,10 @@ class PostingScoringService {
                 log.warn("Skipping user '{}': {}", userId, e.getMessage());
                 continue;
             }
+            if (!profile.acceptsPlace(event.countries(), event.remote())) {
+                // Not in this user's countries: no score is stored (docs/adr/0025).
+                continue;
+            }
             ScoreResult result = scorer.score(profile, event.title(), event.description());
             // The check above only saves work; this is what makes it safe when two handlers
             // run at the same time.

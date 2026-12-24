@@ -49,7 +49,7 @@ public class TeamtailorFeedParser {
                 continue;
             }
             postings.add(new FeedPosting(guid, title, text(item, "description"), link,
-                    date(text(item, "pubDate"))));
+                    date(text(item, "pubDate")), countries(item), isFullyRemote(text(item, "remoteStatus"))));
         }
         return new ParsedFeed(postings, skipped);
     }
@@ -73,6 +73,36 @@ public class TeamtailorFeedParser {
             }
         }
         return null;
+    }
+
+    /** Countries of the locations of the item, in the order of the feed, without repeats. */
+    private static List<String> countries(Element item) {
+        List<String> countries = new ArrayList<>();
+        for (Node child = item.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child instanceof Element locations && "tt:locations".equals(locations.getTagName())) {
+                NodeList list = locations.getElementsByTagName("tt:country");
+                for (int i = 0; i < list.getLength(); i++) {
+                    String country = list.item(i).getTextContent().trim();
+                    if (!country.isEmpty() && !countries.contains(country)) {
+                        countries.add(country);
+                    }
+                }
+            }
+        }
+        return countries;
+    }
+
+    /**
+     * Values seen in real feeds are none, onsite and hybrid. "fully" is the value Teamtailor uses
+     * for a job that is fully remote; it was not seen in a real feed yet (docs/adr/0025), so a
+     * few likely spellings are accepted and every other value means "not fully remote".
+     */
+    private static boolean isFullyRemote(String remoteStatus) {
+        if (remoteStatus == null) {
+            return false;
+        }
+        String value = remoteStatus.trim().toLowerCase(java.util.Locale.ROOT);
+        return value.equals("fully") || value.equals("full") || value.equals("remote");
     }
 
     private static Instant date(String value) {

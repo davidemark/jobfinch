@@ -85,4 +85,17 @@ class TeamtailorFeedParserTests {
         assertThatThrownBy(() -> parser.parse(new ByteArrayInputStream("not xml".getBytes(StandardCharsets.UTF_8))))
                 .isInstanceOf(FeedParseException.class);
     }
+
+    @Test
+    void readsTheCountriesAndTheRemoteStatus() {
+        // WHAT IT PROVES: the places and "fully remote" are read from the feed (docs/adr/0025).
+        // A country repeated by two locations counts once; an item with no location has none;
+        // only the value "fully" means fully remote ("hybrid", "onsite" and "none" do not).
+        var postings = parser.parse(getClass().getResourceAsStream("/feeds/teamtailor-locations.rss")).postings();
+
+        assertThat(postings).extracting(FeedPosting::countries).containsExactly(
+                java.util.List.of("Denmark"), java.util.List.of("germany", "Sweden"), java.util.List.of("Germany"),
+                java.util.List.of(), java.util.List.of("Singapore"));
+        assertThat(postings).extracting(FeedPosting::remote).containsExactly(false, false, true, false, false);
+    }
 }

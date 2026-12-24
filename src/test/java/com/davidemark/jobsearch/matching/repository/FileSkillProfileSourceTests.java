@@ -142,4 +142,32 @@ class FileSkillProfileSourceTests {
     void listsNoUsersWhenTheFolderDoesNotExist() {
         assertThat(new FileSkillProfileSource(dir.resolve("missing")).userIds()).isEmpty();
     }
+
+    @Test
+    void readsTheOptionalListOfCountries() throws IOException {
+        write("user-c", """
+                skills:
+                  - name: Java
+                    weight: 5
+                countries: [Denmark, " Sweden "]
+                """);
+        write("user-d", """
+                skills:
+                  - name: Java
+                    weight: 5
+                """);
+
+        assertThat(source().profileFor("user-c").countries()).containsExactly("Denmark", "Sweden");
+        // No list means every country.
+        assertThat(source().profileFor("user-d").countries()).isEmpty();
+    }
+
+    @Test
+    void refusesACountryListThatIsNotAListOfNames() throws IOException {
+        write("user-e", "countries: Denmark\n");
+        write("user-f", "countries: [Denmark, 5]\n");
+
+        assertThatThrownBy(() -> source().profileFor("user-e")).isInstanceOf(InvalidProfileException.class);
+        assertThatThrownBy(() -> source().profileFor("user-f")).isInstanceOf(InvalidProfileException.class);
+    }
 }
