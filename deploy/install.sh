@@ -9,8 +9,15 @@ config="$HOME/.config/jobfinch"
 mkdir -p "$config/profiles" "$HOME/.config/containers/systemd" "$HOME/.config/systemd/user" "$HOME/.local/bin"
 chmod 700 "$config"
 
-echo "Building the image (a few minutes the first time)..."
-podman build -t localhost/jobfinch:latest -f "$repo/Containerfile" "$repo"
+# On a very small computer build the image elsewhere, load it with
+#   podman save localhost/jobfinch:latest | ssh user@host podman load
+# and run this script with JOBFINCH_SKIP_BUILD=1.
+if [ "${JOBFINCH_SKIP_BUILD:-0}" = "1" ]; then
+    podman image exists localhost/jobfinch:latest || { echo "No image localhost/jobfinch:latest: build or load it first"; exit 1; }
+else
+    echo "Building the image (a few minutes the first time)..."
+    podman build -t localhost/jobfinch:latest -f "$repo/Containerfile" "$repo"
+fi
 
 cp "$repo"/deploy/quadlet/* "$HOME/.config/containers/systemd/"
 cp "$repo"/deploy/systemd/* "$HOME/.config/systemd/user/"

@@ -12,7 +12,9 @@ normal user (not root), with systemd "quadlet" files.
 
 ## Install
 1. Clone the repository and run `sh deploy/install.sh`. It builds the image
-   (`localhost/jobfinch:latest`), copies the quadlet and timer files to `~/.config/` and does not
+   (`localhost/jobfinch:latest`; on a very small computer build it elsewhere, load it with
+   `podman save localhost/jobfinch:latest | ssh user@host podman load` and run the script with
+   `JOBFINCH_SKIP_BUILD=1`), copies the quadlet and timer files to `~/.config/` and does not
    start anything yet.
 2. Create the files in `~/.config/jobfinch/` (the folder is private, mode 700). They are personal and
    never go in the repository:
