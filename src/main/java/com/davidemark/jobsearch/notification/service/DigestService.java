@@ -11,8 +11,12 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailSender;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mail.MailPreparationException;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 /**
@@ -33,11 +37,11 @@ public class DigestService {
     private final PendingNotificationRepository pending;
     private final UserContacts contacts;
     private final DigestComposer composer;
-    private final MailSender mail;
+    private final JavaMailSender mail;
     private final String from;
 
     public DigestService(PendingNotificationRepository pending, UserContacts contacts, DigestComposer composer,
-            MailSender mail, @Value("${jobsearch.notification.from}") String from) {
+            JavaMailSender mail, @Value("${jobsearch.notification.from}") String from) {
         this.pending = pending;
         this.contacts = contacts;
         this.composer = composer;
@@ -77,11 +81,17 @@ public class DigestService {
         }
 
         Digest digest = composer.compose(entries, contact.get().language());
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(contact.get().email());
-        message.setSubject(digest.subject());
-        message.setText(digest.body());
+        MimeMessage message = mail.createMimeMessage();
+        try {
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(from);
+            helper.setTo(contact.get().email());
+            helper.setSubject(digest.subject());
+            helper.setText(digest.body(), digest.html());
+            helper.addInline(DigestComposer.LOGO_CONTENT_ID, new ClassPathResource("notification/jobfinch-logo.png"));
+        } catch (MessagingException e) {
+            throw new MailPreparationException(e);
+        }
         mail.send(message);
 
         // Only what was read above: an entry that arrived while sending waits for the next digest.

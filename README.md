@@ -19,7 +19,7 @@ What exists:
 | Download | Reads the Teamtailor feeds of a private list of companies, four times a day |
 | Clean and store | Turns the HTML description into plain text and stores each posting once |
 | Score | Compares each posting with the skills of each user and keeps the reasons for the score |
-| Digest | Sends each user one plain-text email a day with the postings above their threshold |
+| Digest | Sends each user one email a day (HTML with the logo, and plain text) with the postings above their threshold |
 
 Between the first two steps the posting travels through Kafka (see
 [docs/adr/0020](docs/adr/0020-send-stored-postings-through-kafka.md)).

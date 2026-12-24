@@ -14,7 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 public final class MailpitClient {
 
     /** One received email. */
-    public record Mail(String to, String subject, String text) {
+    public record Mail(String to, String subject, String text, String html, int inlineImages) {
     }
 
     private final HttpClient http = HttpClient.newHttpClient();
@@ -32,7 +32,7 @@ public final class MailpitClient {
             String id = item.get("ID").asString();
             JsonNode full = json.readTree(call(HttpRequest.newBuilder(URI.create(api + "/api/v1/message/" + id)).build()));
             mails.add(new Mail(full.get("To").get(0).get("Address").asString(), full.get("Subject").asString(),
-                    full.get("Text").asString()));
+                    full.get("Text").asString(), full.get("HTML").asString(), full.get("Inline").size()));
         }
         return mails;
     }

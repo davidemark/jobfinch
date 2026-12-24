@@ -84,4 +84,34 @@ class DigestComposerTests {
         assertThat(composer.compose(entries, "zz").subject()).isEqualTo("[JobFinch] - 1 new job posting that matches your skills");
         assertThat(composer.compose(entries, null).subject()).isEqualTo("[JobFinch] - 1 new job posting that matches your skills");
     }
+
+    @Test
+    void theHtmlHasTheLogoTheEntriesAndTheLinks() {
+        // WHAT IT PROVES: the HTML version has the same postings in the same order, the logo by its
+        // content id, and a clickable link; the plain text stays as before.
+        Digest digest = composer.compose(List.of(entry(2, "Best", 15, "Java +10"), entry(1, "Minor", 8, "Java +5")), "en");
+
+        assertThat(digest.html()).contains("src=\"cid:jobfinch-logo\"", "Score 15", "Why: Java +10",
+                "<a href=\"https://example.com/2\"");
+        assertThat(digest.html().indexOf("Best")).isLessThan(digest.html().indexOf("Minor"));
+    }
+
+    @Test
+    void theHtmlEscapesWhatComesFromTheFeed() {
+        // WHY: titles and reasons are written by other people. A "<script>" or a quote must show as text.
+        Digest digest = composer.compose(List.of(entry(1, "<script>alert(1)</script> & \"Co\"", 8, "<b>x</b>")), "en");
+
+        assertThat(digest.html()).doesNotContain("<script>", "<b>x</b>")
+                .contains("&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;Co&quot;", "&lt;b&gt;x&lt;/b&gt;");
+    }
+
+    @Test
+    void onlyWebLinksBecomeClickable() {
+        // WHY: a feed must not be able to put a "javascript:" link in an email.
+        PendingNotification bad = new PendingNotification("user-a", 3L, "Bad", "javascript:alert(1)", 8, "Java +5");
+
+        Digest digest = composer.compose(List.of(bad), "en");
+
+        assertThat(digest.html()).doesNotContain("javascript:", "<a href");
+    }
 }

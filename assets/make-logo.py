@@ -2,6 +2,8 @@
 
 Usage: python3 make-logo.py <output.png> <pixel size> <margin in pixels>
 Example: python3 make-logo.py jobfinch-logo.png 12 4
+The copy in src/main/resources/notification (used inside the digest email) is made with pixel size 4:
+  python3 assets/make-logo.py src/main/resources/notification/jobfinch-logo.png 4 4
 Only the standard library is needed. The picture is part of the project (all rights reserved,
 see LICENSE).
 """

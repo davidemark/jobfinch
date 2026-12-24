@@ -19,8 +19,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailSendException;
-import org.springframework.mail.MailSender;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -98,6 +99,9 @@ class DigestServiceTests {
         assertThat(english.text()).contains("Best Role", "Minor Role", "https://example.com/jobs/2")
                 .doesNotContain("Other Role");
         assertThat(english.text().indexOf("Best Role")).isLessThan(english.text().indexOf("Minor Role"));
+        // The same digest as HTML, with the logo inside the email (a real SMTP server, so the whole MIME path runs).
+        assertThat(english.html()).contains("Best Role", "cid:jobfinch-logo");
+        assertThat(english.inlineImages()).isEqualTo(1);
         assertThat(unsent("user-en")).isZero();
         assertThat(unsent("user-xx")).isZero();
     }
@@ -166,15 +170,15 @@ class DigestServiceTests {
         int sent = new DigestService(pending, contacts, composer, sender, "from@example.com").sendDigests();
 
         assertThat(sent).isEqualTo(1);
-        assertThat(sender.sent).extracting(m -> m.getTo()[0]).containsExactly("user-xx@example.com");
+        assertThat(sender.sent).extracting(RecordingSender::firstRecipient).containsExactly("user-xx@example.com");
         assertThat(unsent("user-en")).isEqualTo(1);
         assertThat(unsent("user-xx")).isZero();
     }
 
     /** Records what it is given and refuses the addresses it was told to refuse. */
-    static class RecordingSender implements MailSender {
+    static class RecordingSender extends JavaMailSenderImpl {
 
-        final List<SimpleMailMessage> sent = new ArrayList<>();
+        final List<MimeMessage> sent = new ArrayList<>();
         private final Set<String> refused;
 
         RecordingSender(String... refused) {
@@ -182,17 +186,20 @@ class DigestServiceTests {
         }
 
         @Override
-        public void send(SimpleMailMessage message) {
-            if (refused.contains(message.getTo()[0])) {
-                throw new MailSendException("server unavailable");
+        public void send(MimeMessage... messages) {
+            for (MimeMessage message : messages) {
+                if (refused.contains(firstRecipient(message))) {
+                    throw new MailSendException("server unavailable");
+                }
+                sent.add(message);
             }
-            sent.add(message);
         }
 
-        @Override
-        public void send(SimpleMailMessage... messages) {
-            for (SimpleMailMessage message : messages) {
-                send(message);
+        static String firstRecipient(MimeMessage message) {
+            try {
+                return message.getAllRecipients()[0].toString();
+            } catch (MessagingException e) {
+                throw new IllegalStateException(e);
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.davidemark.jobsearch.notification.dto;
 
-/** The text of one digest email, in plain text (docs/adr/0015). */
-public record Digest(String subject, String body) {
+/**
+ * One digest email: the subject, the same content as plain text and as HTML (docs/adr/0015 and
+ * 0026). Mail programs that cannot show HTML use the plain text.
+ */
+public record Digest(String subject, String body, String html) {
 }
