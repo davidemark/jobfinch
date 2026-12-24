@@ -48,11 +48,8 @@ real use of a modular design: a part can be switched on or off by configuration.
 - Two ways to receive the event must both be kept working. A test runs the whole path with the
   profile (`NoKafkaPipelineTests`), and it also runs in the build on GitHub.
 - Without Kafka there is no dead-letter topic. A scoring that fails stays unfinished in the
-  event table, and it is tried again at the next start. Someone should look at unfinished events
-  (the table `event_publication`, rows without a completion date), just as someone should look at
-  the dead-letter topic with Kafka. Neither is watched yet.
+  event table. Record 0024 sends it again and reports it in the log if it stays stuck.
 - Without Kafka the new readers and the replay of old events (the reasons for 0020) are not
   available. They need Kafka.
-- With Kafka, an event that was not sent to the broker before a stop is not sent again at the
-  start (Spring Modulith's default). This is not changed here. It is a known gap, listed with
-  the missing test for a stopped Kafka.
+- With Kafka, an event that was not sent to the broker before a stop is sent again by the job of
+  record 0024.

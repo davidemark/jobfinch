@@ -72,3 +72,4 @@ Kafka is added for two reasons:
 - Secrets and personal data are not sent: the event has the posting text and its link only.
 
 See also 0023: the application can run without Kafka on a small computer.
+See also 0024: unfinished events are sent again, stuck ones and dead letters are reported, and the test with a stopped Kafka exists.

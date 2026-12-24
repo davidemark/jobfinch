@@ -145,6 +145,13 @@ container at the same time: both would read the same Kafka topic and download th
 needed; with Podman point Testcontainers to its socket, for example
 `DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock mvn verify`.
 
+## When something goes wrong
+
+Events that did not finish (for example because Kafka was down) are sent again every 5
+minutes. If one is still stuck after 30 minutes, the log has an ERROR that says so, and every
+message in the dead-letter topic is also an ERROR. Look for `ERROR` in the log of the
+application. See [docs/adr/0024](docs/adr/0024-retry-and-report-events-that-did-not-finish.md).
+
 ## Limits
 
 - **Run one copy only.** The download and the digest are scheduled inside the application, so
