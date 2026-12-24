@@ -1,0 +1,3 @@
+# The database files. This is the data to back up (see deploy/README.md).
+[Volume]
+VolumeName=jobfinch-postgres-data

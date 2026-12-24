@@ -1,0 +1,6 @@
+[Unit]
+Description=JobFinch database backup
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/jobfinch-backup

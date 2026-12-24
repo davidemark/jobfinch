@@ -1,0 +1,29 @@
+# The JobFinch application, without Kafka (docs/adr/0023). The image is built on this computer by
+# deploy/install.sh. Profiles and the list of sources are personal: they live in
+# ~/.config/jobfinch/ and are mounted read-only.
+[Unit]
+Description=JobFinch application
+Requires=jobfinch-postgres.service
+After=jobfinch-postgres.service
+
+[Container]
+ContainerName=jobfinch-app
+Image=localhost/jobfinch:latest
+EnvironmentFile=%h/.config/jobfinch/jobfinch.env
+# These win over the env file: inside the network the database is found by its name.
+Environment=SPRING_PROFILES_ACTIVE=no-kafka
+Environment=POSTGRES_HOST=jobfinch-postgres
+Environment=POSTGRES_PORT=5432
+Volume=%h/.config/jobfinch/profiles:/config/profiles:ro
+Volume=%h/.config/jobfinch/sources.yml:/config/sources.yml:ro
+Network=jobfinch.network
+# The JVM sizes itself from this limit.
+PodmanArgs=--memory=1g
+
+[Service]
+Restart=always
+RestartSec=20
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

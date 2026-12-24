@@ -1,0 +1,23 @@
+# PostgreSQL for JobFinch. Name, user and password come from the env file, never from this repository.
+[Unit]
+Description=JobFinch database (PostgreSQL)
+
+[Container]
+ContainerName=jobfinch-postgres
+Image=docker.io/library/postgres:18-alpine
+EnvironmentFile=%h/.config/jobfinch/jobfinch.env
+Volume=jobfinch-postgres-data.volume:/var/lib/postgresql
+Network=jobfinch.network
+HealthCmd=pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}
+HealthInterval=10s
+HealthRetries=6
+# The service counts as started only when the database answers, so the application waits for it.
+Notify=healthy
+PodmanArgs=--memory=512m
+
+[Service]
+Restart=always
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

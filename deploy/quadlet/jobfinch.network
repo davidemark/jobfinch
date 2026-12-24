@@ -1,0 +1,6 @@
+# A private network for JobFinch: the database is not reachable from outside the containers.
+[Network]
+NetworkName=jobfinch
+
+[Install]
+WantedBy=default.target
