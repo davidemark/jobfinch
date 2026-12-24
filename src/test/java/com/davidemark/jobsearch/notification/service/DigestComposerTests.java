@@ -35,7 +35,7 @@ class DigestComposerTests {
                 entry(2, "Best", 15, "Java +10 (title), Kafka +3"),
                 entry(1, "Minor", 8, "Java +5")), "en");
 
-        assertThat(digest.subject()).isEqualTo("2 new job postings that match your skills");
+        assertThat(digest.subject()).isEqualTo("[JobFinch] - 2 new job postings that match your skills");
         assertThat(digest.body()).isEqualTo("""
                 These postings reached your threshold, best first.
 
@@ -54,7 +54,7 @@ class DigestComposerTests {
     @Test
     void usesTheSingularForOnePosting() {
         assertThat(composer.compose(List.of(entry(1, "Only", 8, "Java +5")), "en").subject())
-                .isEqualTo("1 new job posting that matches your skills");
+                .isEqualTo("[JobFinch] - 1 new job posting that matches your skills");
     }
 
     @Test
@@ -81,7 +81,7 @@ class DigestComposerTests {
         // WHY: the computer's own language must never decide the text, and a typo must not break the digest.
         List<PendingNotification> entries = List.of(entry(1, "Only", 8, "Java +5"));
 
-        assertThat(composer.compose(entries, "zz").subject()).isEqualTo("1 new job posting that matches your skills");
-        assertThat(composer.compose(entries, null).subject()).isEqualTo("1 new job posting that matches your skills");
+        assertThat(composer.compose(entries, "zz").subject()).isEqualTo("[JobFinch] - 1 new job posting that matches your skills");
+        assertThat(composer.compose(entries, null).subject()).isEqualTo("[JobFinch] - 1 new job posting that matches your skills");
     }
 }

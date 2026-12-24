@@ -94,7 +94,7 @@ class DigestServiceTests {
         List<Mail> mails = mailbox.messages();
         assertThat(mails).extracting(Mail::to).containsExactlyInAnyOrder("user-en@example.com", "user-xx@example.com");
         Mail english = mails.stream().filter(m -> m.to().equals("user-en@example.com")).findFirst().orElseThrow();
-        assertThat(english.subject()).isEqualTo("2 new job postings that match your skills");
+        assertThat(english.subject()).isEqualTo("[JobFinch] - 2 new job postings that match your skills");
         assertThat(english.text()).contains("Best Role", "Minor Role", "https://example.com/jobs/2")
                 .doesNotContain("Other Role");
         assertThat(english.text().indexOf("Best Role")).isLessThan(english.text().indexOf("Minor Role"));
