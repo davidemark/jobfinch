@@ -12,7 +12,7 @@ Environment=POSTGRES_DB=jobsearch
 Environment=POSTGRES_USER=jobsearch
 Volume=jobfinch-postgres-data.volume:/var/lib/postgresql
 Network=jobfinch.network
-HealthCmd=pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}
+HealthCmd=pg_isready -U jobsearch -d jobsearch
 HealthInterval=10s
 HealthRetries=6
 # The service counts as started only when the database answers, so the application waits for it.
