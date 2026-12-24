@@ -1,5 +1,7 @@
 # JobFinch
 
+<img src="assets/jobfinch-logo.png" alt="JobFinch logo: a pixel-art canary" width="132">
+
 A job radar. It reads public job feeds, scores each posting against the skills of each
 user, and sends a short digest by email with the postings worth reading.
 
