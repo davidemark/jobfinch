@@ -23,8 +23,11 @@ if [ ! -f "$config/jobfinch.env" ] || [ ! -f "$config/sources.yml" ] || [ -z "$(
     echo "  jobfinch.env   (copy .env.example, fill it in, chmod 600)"
     echo "  sources.yml    (the feeds to read)"
     echo "  profiles/<user>.yml"
-    echo "Then:  systemctl --user enable --now jobfinch-app.service jobfinch-backup.timer"
+    echo "Then:  systemctl --user start jobfinch-app.service && systemctl --user enable --now jobfinch-backup.timer"
     exit 0
 fi
-systemctl --user enable --now jobfinch-app.service jobfinch-backup.timer
+# The app service is made from the quadlet file and starts at boot because of its [Install] part
+# (it cannot be "enabled" by hand); the backup timer is a normal unit.
+systemctl --user start jobfinch-app.service
+systemctl --user enable --now jobfinch-backup.timer
 echo "JobFinch started. Logs: journalctl --user -u jobfinch-app -f"

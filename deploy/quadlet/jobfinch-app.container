@@ -14,6 +14,12 @@ EnvironmentFile=%h/.config/jobfinch/jobfinch.env
 Environment=SPRING_PROFILES_ACTIVE=no-kafka
 Environment=POSTGRES_HOST=jobfinch-postgres
 Environment=POSTGRES_PORT=5432
+# The normal schedule, written here on purpose: a value left in the env file for a test must not
+# change the real one. Change it here if you want other times.
+Environment="FETCH_CRON=0 0 1/6 * * *"
+Environment="DIGEST_CRON=0 0 8 * * *"
+Environment=FETCH_ZONE=Europe/Rome
+Environment=DIGEST_ZONE=Europe/Rome
 Volume=%h/.config/jobfinch/profiles:/config/profiles:ro
 Volume=%h/.config/jobfinch/sources.yml:/config/sources.yml:ro
 Network=jobfinch.network
