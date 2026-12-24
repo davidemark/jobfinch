@@ -18,8 +18,8 @@ normal user (not root), with systemd "quadlet" files.
    start anything yet.
 2. Create the files in `~/.config/jobfinch/` (the folder is private, mode 700). They are personal and
    never go in the repository:
-   - `jobfinch.env`, mode 600. Start from `.env.example`. Needed names: `POSTGRES_DB`,
-     `POSTGRES_USER`, `POSTGRES_PASSWORD`; for real email `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+   - `jobfinch.env`, mode 600. Start from `.env.example`. Needed name: `POSTGRES_PASSWORD`
+     (the database name and user are `jobsearch`, set in the quadlet files); for real email `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
      `MAIL_PASSWORD`, `MAIL_AUTH`, `MAIL_STARTTLS`, `MAIL_FROM` (see the README, "Send real emails").
      Here the host is `MAIL_HOST`, not `MAIL_HOST_IN_CONTAINER`.
    - `sources.yml`: the feeds to read.

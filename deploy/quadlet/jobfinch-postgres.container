@@ -6,6 +6,10 @@ Description=JobFinch database (PostgreSQL)
 ContainerName=jobfinch-postgres
 Image=docker.io/library/postgres:18-alpine
 EnvironmentFile=%h/.config/jobfinch/jobfinch.env
+# Database name and user: not secret, and the same in both containers, so they are written here.
+# They win over the env file. Only the password comes from the env file.
+Environment=POSTGRES_DB=jobsearch
+Environment=POSTGRES_USER=jobsearch
 Volume=jobfinch-postgres-data.volume:/var/lib/postgresql
 Network=jobfinch.network
 HealthCmd=pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}

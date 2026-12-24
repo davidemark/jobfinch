@@ -11,6 +11,8 @@ ContainerName=jobfinch-app
 Image=localhost/jobfinch:latest
 EnvironmentFile=%h/.config/jobfinch/jobfinch.env
 # These win over the env file: inside the network the database is found by its name.
+Environment=POSTGRES_DB=jobsearch
+Environment=POSTGRES_USER=jobsearch
 Environment=SPRING_PROFILES_ACTIVE=no-kafka
 Environment=POSTGRES_HOST=jobfinch-postgres
 Environment=POSTGRES_PORT=5432
