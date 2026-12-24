@@ -10,11 +10,14 @@ round (start, download, scoring, digest):
 
 | | With Kafka | Without Kafka |
 |---|---|---|
-| RAM at rest | about 1090 MB | about 570 MB (Kafka used about 520 MB of it) |
-| CPU at rest | about 80% of one core | about 10% (Kafka alone used about 70%) |
+| RAM at rest | about 1090 MB | about 465 MB (measured, peak 470 MB) |
+| CPU at rest | about 75% of one core (Kafka alone about 70%) | about 2% of one core |
 | Container images | 1.24 GB | 0.78 GB |
+| Start, until the application is ready | about 2 minutes | about 40 seconds |
 
-A smaller heap for Kafka saved only about 12 MB, because most of its memory is not heap. The
+Both columns were measured with the real feed on the same computer. Without Kafka, one full
+round also worked: 10 postings downloaded, scored, one digest with 2 postings, and no event left
+unfinished. A smaller heap for Kafka saved only about 12 MB, because most of its memory is not heap. The
 application itself does not need Kafka (0020). For one person at home, on a computer that runs
 other services too, the cost of a broker is large compared with its use.
 
